@@ -1,6 +1,6 @@
 FROM php:8.3-fpm-bullseye
 
-ARG PHP_PATCHED_VERSION=8.3.36
+ARG PHP_PATCHED_VERSION=8.3.37
 
 # Bullseye a atteint sa fin de vie (depots deb.debian.org en 404) ->
 # bascule sur l'archive figee pour cette etape de build.
@@ -38,10 +38,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # CVE-2026-109618 / CVE-2026-109619 ("PHP2Shell"), RCE critique corrigee par le
 # PHP Group le 21/10/2026 dans la 8.3.36. L'image officielle php:8.3-fpm-bullseye
 # n'etait pas encore republiee avec le correctif au moment de ce build (verifie
-# le 21/10/2026 : tag toujours sur 8.3.24) -> on recompile le coeur PHP depuis
-# les sources officielles avec les memes flags de configure que l'image de base,
-# plus les extensions normalement ajoutees apres coup (intl, opcache, pdo_pgsql,
-# zip, gd) pour n'avoir qu'une seule compilation.
+# le 21/10/2026 : tag toujours sur 8.3.24, puis re-verifie le 20/11/2026 : tag
+# retombe meme a 8.3.24) -> on recompile le coeur PHP depuis les sources
+# officielles avec les memes flags de configure que l'image de base, plus les
+# extensions normalement ajoutees apres coup (intl, opcache, pdo_pgsql, zip,
+# gd) pour n'avoir qu'une seule compilation.
+#
+# 20/11/2026 : bump vers la 8.3.37 (sortie le 19/11/2026), qui corrige plusieurs
+# CVE dont des RCE (session, cache timezone) et une elevation de privilege
+# locale via FPM (CVE-2026-129481/126714/115560/129496/129291, entre autres).
 RUN cd /usr/src \
     && wget -q https://www.php.net/distributions/php-${PHP_PATCHED_VERSION}.tar.xz \
     && tar xf php-${PHP_PATCHED_VERSION}.tar.xz \
