@@ -2,6 +2,14 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Cloud Run (et autres PaaS a proxy TLS-terminating) : la requete arrive en HTTP
+    # brut au conteneur avec X-Forwarded-Proto: https. Sans ceci, Symfony generait
+    # toutes les URLs absolues en http:// (ex. les liens Hydra d'API Platform).
+    # 0.0.0.0/0 est recommande par Google pour Cloud Run : le trafic est deja filtre
+    # par leur infra avant d'atteindre le conteneur.
+    trusted_proxies: '0.0.0.0/0,::/0'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
