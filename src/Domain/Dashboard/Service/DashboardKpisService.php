@@ -122,24 +122,21 @@ class DashboardKpisService
             $params,
         )->fetchOne();
 
-        // --- tauxCloture ---
+        // --- tauxCloture : part des permis qui sont clôturés ---
+        // Même filtre que nbPermisTotal (date de création), pour que le taux reste entre 0 et 100 %.
         $tauxCloture = 0.0;
-        if ($nbPermisClotures > 0) {
-            [$dconds, $dparams] = $this->dateFilter('d', 'decided_at', $periode, $dateDebut, $dateFin);
+        if ($nbPermisTotal > 0) {
+            [$dconds, $dparams] = $this->dateFilter('pt', 'created_at', $periode, $dateDebut, $dateFin);
             [$sconds, $sparams] = $this->siteFilter('pt', $codeSite);
-            [$where, $params]   = $this->buildWhere(
-                [$dconds, $dparams],
-                [$sconds, $sparams],
-                [["d.decision = 'VALIDE'"], []],
-            );
-            $nbPvValides = (int) $conn->executeQuery(
-                "SELECT COUNT(d.id)
-                 FROM decision_cdp_pv_reception d
-                 JOIN permit_travail pt ON pt.id = d.permit_travail_id
+            [$where, $params]   = $this->buildWhere([$dconds, $dparams], [$sconds, $sparams]);
+            $nbCloturesParmiTotal = (int) $conn->executeQuery(
+                "SELECT COUNT(DISTINCT cp.permit_travail_id)
+                 FROM cloture_permit cp
+                 JOIN permit_travail pt ON pt.id = cp.permit_travail_id
                  {$where}",
                 $params,
             )->fetchOne();
-            $tauxCloture = round($nbPvValides / $nbPermisClotures, 4);
+            $tauxCloture = round($nbCloturesParmiTotal / $nbPermisTotal, 4);
         }
 
         // --- nbPlansValides ---
