@@ -74,6 +74,16 @@ class Intervention
     #[Groups(['intervention:read'])]
     private StatutIntervention $statut = StatutIntervention::EN_PREPARATION;
 
+    /** Réponse à « Les dangers sont-ils efficacement maîtrisés ? », donnée à la validation de l'évaluation. */
+    #[ORM\Column(nullable: true)]
+    #[Groups(['intervention:read'])]
+    private ?bool $dangersMaitrises = null;
+
+    /** @var list<array{dangers: string, moyensMaitrise: string, evaluationPreliminaire: string, evaluationFinale: string}>|null */
+    #[ORM\Column(type: 'json', nullable: true)]
+    #[Groups(['intervention:read'])]
+    private ?array $evaluationDangers = null;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['intervention:read'])]
@@ -155,6 +165,26 @@ class Intervention
     public function setPermitTravail(?PermitTravail $permitTravail): static
     {
         $this->permitTravail = $permitTravail;
+
+        return $this;
+    }
+
+    public function getDangersMaitrises(): ?bool
+    {
+        return $this->dangersMaitrises;
+    }
+
+    /** @return list<array{dangers: string, moyensMaitrise: string, evaluationPreliminaire: string, evaluationFinale: string}>|null */
+    public function getEvaluationDangers(): ?array
+    {
+        return $this->evaluationDangers;
+    }
+
+    /** @param list<array{dangers: string, moyensMaitrise: string, evaluationPreliminaire: string, evaluationFinale: string}>|null $evaluationDangers */
+    public function repondreDangers(bool $maitrises, ?array $evaluationDangers): static
+    {
+        $this->dangersMaitrises = $maitrises;
+        $this->evaluationDangers = $maitrises ? null : $evaluationDangers;
 
         return $this;
     }

@@ -110,6 +110,8 @@ class InterventionDetailHseController extends AbstractController
             'intervention' => [
                 'id'        => (string) $intervention->getId(),
                 'statut'    => $intervention->getStatut()->value,
+                'dangersMaitrises'  => $intervention->getDangersMaitrises(),
+                'evaluationDangers' => $intervention->getEvaluationDangers(),
                 'createdAt' => $intervention->getCreatedAt()?->format(\DateTimeInterface::ATOM),
             ],
             'permitTravail' => $permit === null ? null : [

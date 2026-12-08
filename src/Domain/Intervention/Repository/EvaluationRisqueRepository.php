@@ -17,15 +17,4 @@ class EvaluationRisqueRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, EvaluationRisque::class);
     }
-
-    /** @return EvaluationRisque[] */
-    public function findNonReevaluesByIntervention(string $interventionId): array
-    {
-        return $this->createQueryBuilder('e')
-            ->where('e.intervention = :id')
-            ->andWhere('e.estReevalue = false')
-            ->setParameter('id', $interventionId)
-            ->getQuery()
-            ->getResult();
-    }
 }
