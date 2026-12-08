@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\PermitTravail\Repository;
 
+use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\PermitTravail\Entity\PermitTravailGroupe;
 use App\Domain\PlanPrevention\Entity\PlanPrevention;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -25,5 +26,13 @@ class PermitTravailGroupeRepository extends ServiceEntityRepository
             'codeSite'       => $codeSite,
             'planPrevention' => $planPrevention,
         ]);
+    }
+
+    /** Groupe dont ce permis fait partie, quelle que soit sa place. */
+    public function findByPermit(PermitTravail $permit): ?PermitTravailGroupe
+    {
+        return $this->findOneBy(['permitGeneral' => $permit])
+            ?? $this->findOneBy(['permitHauteur' => $permit])
+            ?? $this->findOneBy(['permitElectrique' => $permit]);
     }
 }

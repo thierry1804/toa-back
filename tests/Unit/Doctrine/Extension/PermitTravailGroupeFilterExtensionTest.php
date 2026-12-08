@@ -38,7 +38,8 @@ class PermitTravailGroupeFilterExtensionTest extends TestCase
 
         $dql = $queryBuilder->getDQL();
         $this->assertStringContainsString('p.groupeAsGeneral', $dql);
-        $this->assertStringContainsString('p.groupeAsSpecialise', $dql);
+        $this->assertStringContainsString('p.groupeAsHauteur', $dql);
+        $this->assertStringContainsString('p.groupeAsElectrique', $dql);
         $this->assertStringContainsString('.id =', $dql);
 
         $parameter = $queryBuilder->getParameters()->first();

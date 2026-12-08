@@ -10,6 +10,8 @@ use App\Domain\PermitTravail\Entity\DecisionHsePermitTravail;
 use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\PermitTravail\Enum\ProcessusPermitTravail;
 use App\Domain\PermitTravail\Enum\StatutPermitTravail;
+use App\Domain\PermitTravail\Enum\TypePermitTravail;
+use App\Domain\PermitTravail\Repository\PermitTravailGroupeRepository;
 use App\Domain\PermitTravail\Service\PermitTravailConsultationGuard;
 use App\Domain\PermitTravail\Service\PermitTravailNotificationService;
 use App\Domain\PlanPrevention\Enum\DecisionHse;
@@ -27,6 +29,7 @@ final class PermitTravailValiderProcessor implements ProcessorInterface
         private readonly RequestStack $requestStack,
         private readonly PermitTravailNotificationService $notificationService,
         private readonly PermitTravailConsultationGuard $consultationGuard,
+        private readonly PermitTravailGroupeRepository $groupeRepository,
     ) {
     }
 
@@ -44,6 +47,7 @@ final class PermitTravailValiderProcessor implements ProcessorInterface
             throw new UnprocessableEntityHttpException('permit_travail.statut_not_soumis');
         }
 
+        $this->assertPermisAssocieSoumis($permit);
         $this->consultationGuard->assertAllConsulted($permit);
 
         $body = $this->parseRequestBody();
@@ -88,6 +92,30 @@ final class PermitTravailValiderProcessor implements ProcessorInterface
         $this->notificationService->notifierValidation($permit);
 
         return $permit;
+    }
+
+    /**
+     * Nouveau site : le Général est soumis seul, mais n'est validé que si au
+     * moins un permis Hauteur ou Électrique rattaché est soumis (ou au-delà).
+     */
+    private function assertPermisAssocieSoumis(PermitTravail $permit): void
+    {
+        if (
+            $permit->getProcessus() !== ProcessusPermitTravail::NOUVEAU_SITE
+            || $permit->getType() !== TypePermitTravail::GENERAL
+        ) {
+            return;
+        }
+
+        $nonSoumis = [StatutPermitTravail::BROUILLON, StatutPermitTravail::REFUSE_HSE, StatutPermitTravail::REJETE];
+
+        foreach ($this->groupeRepository->findByPermit($permit)?->getPermitsSpecialises() ?? [] as $associe) {
+            if (!in_array($associe->getStatut(), $nonSoumis, true)) {
+                return;
+            }
+        }
+
+        throw new UnprocessableEntityHttpException('permit_travail.permis_associe_requis_avant_validation');
     }
 
     private function parseRequestBody(): array

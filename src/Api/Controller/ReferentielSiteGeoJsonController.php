@@ -9,10 +9,8 @@ use App\Security\Voter\ReferentielSiteVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/referentiel/sites/geojson', name: 'referentiel_site_geojson', methods: ['GET'])]
-#[IsGranted(ReferentielSiteVoter::VIEW)]
 class ReferentielSiteGeoJsonController extends AbstractController
 {
     public function __construct(
@@ -22,6 +20,11 @@ class ReferentielSiteGeoJsonController extends AbstractController
 
     public function __invoke(): JsonResponse
     {
+        // La DG consulte la carte du tableau de bord sans avoir accès au menu référentiel.
+        if (!$this->isGranted('ROLE_DG')) {
+            $this->denyAccessUnlessGranted(ReferentielSiteVoter::VIEW);
+        }
+
         $rows = $this->siteRepository->createQueryBuilder('s')
             ->select(
                 's.id',

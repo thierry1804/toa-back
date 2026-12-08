@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Api\Controller;
 
 use App\Api\Controller\PlanPreventionBySiteController;
+use App\Domain\Entreprise\Service\AgentProjetScope;
 use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\PermitTravail\Entity\PermitTravailGroupe;
 use App\Domain\PermitTravail\Enum\StatutPermitTravail;
@@ -14,10 +15,13 @@ use App\Domain\PermitTravail\Repository\PermitTravailRepository;
 use App\Domain\PlanPrevention\Entity\PlanPrevention;
 use App\Domain\PlanPrevention\Enum\StatutPlanPrevention;
 use App\Domain\PlanPrevention\Repository\PlanPreventionRepository;
+use App\Domain\User\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Uid\Uuid;
 
 class PlanPreventionBySiteControllerTest extends TestCase
@@ -111,11 +115,29 @@ class PlanPreventionBySiteControllerTest extends TestCase
             ->setCodeSite(self::CODE_SITE)
             ->setPlanPrevention($plan)
             ->setPermitGeneral($general)
-            ->setPermitSpecialise($specialise);
+            ->attachSpecialise($specialise)
+            ->attachSpecialise($this->permit(TypePermitTravail::ELECTRIQUE, StatutPermitTravail::SOUMIS, $plan));
 
         $response = $this->invoke($plan, groupe: $groupe);
 
         self::assertCount(0, $response['plans'], 'Nouveau site : la paire complète doit exclure le plan des résultats');
+    }
+
+    public function testNouveauSiteAvecUnSeulPermisRattacheResteSelectionnable(): void
+    {
+        $plan = $this->plan('Nouveau site');
+        $hauteur = $this->permit(TypePermitTravail::HAUTEUR, StatutPermitTravail::SOUMIS, $plan);
+        $groupe = (new PermitTravailGroupe())
+            ->setCodeSite(self::CODE_SITE)
+            ->setPlanPrevention($plan)
+            ->setPermitGeneral($this->permit(TypePermitTravail::GENERAL, StatutPermitTravail::SOUMIS, $plan))
+            ->attachSpecialise($hauteur);
+
+        $plans = $this->invoke($plan, groupe: $groupe)['plans'];
+
+        self::assertCount(1, $plans);
+        self::assertSame($hauteur->getId()?->toRfc4122(), $plans[0]['permitHauteurId']);
+        self::assertNull($plans[0]['permitElectriqueId']);
     }
 
     private function plan(string $typeIntervention): PlanPrevention
@@ -214,8 +236,16 @@ class PlanPreventionBySiteControllerTest extends TestCase
         $groupeRepository = $this->createStub(PermitTravailGroupeRepository::class);
         $groupeRepository->method('findByCodeSiteAndPlan')->willReturn($groupe);
 
-        $controller = new PlanPreventionBySiteController($entityManager, $groupeRepository);
-        $controller->setContainer(new Container());
+        $agentScope = $this->createStub(AgentProjetScope::class);
+        $agentScope->method('allows')->willReturn(true);
+        $controller = new PlanPreventionBySiteController($entityManager, $groupeRepository, $agentScope);
+        $container = new Container();
+        $token = $this->createStub(TokenInterface::class);
+        $token->method('getUser')->willReturn((new User())->setEmail('hse@toa.local')->setRoles(['ROLE_HSE']));
+        $tokenStorage = $this->createStub(TokenStorageInterface::class);
+        $tokenStorage->method('getToken')->willReturn($token);
+        $container->set('security.token_storage', $tokenStorage);
+        $controller->setContainer($container);
 
         $response = $controller(new Request(query: ['codeSite' => self::CODE_SITE]));
 

@@ -13,7 +13,8 @@ final class UploadRules
 
     private const ISO_8601 = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/';
 
-    public static function capturedAt(Request $request, ?\DateTimeImmutable $now = null): \DateTimeImmutable
+    /** @param bool $limitAge refuse les prises de vue de plus de 30 jours (permis et suivi, pas le plan de prévention) */
+    public static function capturedAt(Request $request, ?\DateTimeImmutable $now = null, bool $limitAge = true): \DateTimeImmutable
     {
         $now ??= new \DateTimeImmutable();
         $raw = $request->request->all()['capturedAt'] ?? null;
@@ -37,7 +38,7 @@ final class UploadRules
             throw new UnprocessableEntityHttpException('captured_at_in_future');
         }
 
-        if ($capturedAt < $now->modify('-30 days')) {
+        if ($limitAge && $capturedAt < $now->modify('-30 days')) {
             throw new UnprocessableEntityHttpException('captured_at_too_old');
         }
 

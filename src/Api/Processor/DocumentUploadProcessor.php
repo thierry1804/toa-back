@@ -79,7 +79,8 @@ final class DocumentUploadProcessor implements ProcessorInterface
             $extension,
         );
 
-        $capturedAt = UploadRules::capturedAt($request);
+        // Pas d'horodatage exigé sur le plan de prévention : les fichiers anciens sont acceptés.
+        $capturedAt = UploadRules::capturedAt($request, limitAge: false);
 
         // Un type marqué « non applicable » est repris en compte dès qu'un fichier est déposé.
         foreach ($plan->getDocuments()->toArray() as $existing) {

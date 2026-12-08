@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\PermitTravail\Entity;
 
+use App\Domain\PermitTravail\Enum\TypePermitTravail;
 use App\Domain\PermitTravail\Repository\PermitTravailGroupeRepository;
 use App\Domain\PlanPrevention\Entity\PlanPrevention;
 use App\Domain\User\Entity\User;
@@ -39,10 +40,15 @@ class PermitTravailGroupe
     #[Groups(['permit_travail_groupe:read'])]
     private ?PermitTravail $permitGeneral = null;
 
-    #[ORM\OneToOne(targetEntity: PermitTravail::class, inversedBy: 'groupeAsSpecialise')]
+    #[ORM\OneToOne(targetEntity: PermitTravail::class, inversedBy: 'groupeAsHauteur')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     #[Groups(['permit_travail_groupe:read'])]
-    private ?PermitTravail $permitSpecialise = null;
+    private ?PermitTravail $permitHauteur = null;
+
+    #[ORM\OneToOne(targetEntity: PermitTravail::class, inversedBy: 'groupeAsElectrique')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['permit_travail_groupe:read'])]
+    private ?PermitTravail $permitElectrique = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
@@ -94,16 +100,47 @@ class PermitTravailGroupe
         return $this;
     }
 
-    public function getPermitSpecialise(): ?PermitTravail
+    public function getPermitHauteur(): ?PermitTravail
     {
-        return $this->permitSpecialise;
+        return $this->permitHauteur;
     }
 
-    public function setPermitSpecialise(?PermitTravail $permit): static
+    public function getPermitElectrique(): ?PermitTravail
     {
-        $this->permitSpecialise = $permit;
+        return $this->permitElectrique;
+    }
+
+    public function getPermitSpecialise(TypePermitTravail $type): ?PermitTravail
+    {
+        return match ($type) {
+            TypePermitTravail::HAUTEUR    => $this->permitHauteur,
+            TypePermitTravail::ELECTRIQUE => $this->permitElectrique,
+            default                       => null,
+        };
+    }
+
+    /** Rattache un permis Hauteur ou Électrique à la place correspondant à son type. */
+    public function attachSpecialise(PermitTravail $permit): static
+    {
+        match ($permit->getType()) {
+            TypePermitTravail::HAUTEUR    => $this->permitHauteur = $permit,
+            TypePermitTravail::ELECTRIQUE => $this->permitElectrique = $permit,
+            default                       => throw new \LogicException('Seuls les permis Hauteur et Électrique se rattachent à un Général.'),
+        };
 
         return $this;
+    }
+
+    /** @return PermitTravail[] permis Hauteur et Électrique rattachés */
+    public function getPermitsSpecialises(): array
+    {
+        return array_values(array_filter([$this->permitHauteur, $this->permitElectrique]));
+    }
+
+    /** @return PermitTravail[] Général puis permis rattachés */
+    public function getPermits(): array
+    {
+        return array_values(array_filter([$this->permitGeneral, ...$this->getPermitsSpecialises()]));
     }
 
     public function getCreatedBy(): ?User

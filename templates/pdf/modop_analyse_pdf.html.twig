@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; color: #222; margin: 0; }
+    h1 { font-size: 13pt; margin: 0 0 2px; color: #1f3a5f; }
+    .meta { margin-bottom: 8px; color: #555; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th, td { border: 1px solid #999; padding: 3px 4px; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #1f3a5f; color: #fff; text-align: left; -webkit-print-color-adjust: exact; }
+    .num { text-align: center; }
+    .risk-low  { background: #d4edda; color: #155724; font-weight: 700; }
+    .risk-mid  { background: #ffe0b2; color: #8a4b00; font-weight: 700; }
+    .risk-high { background: #f8d7da; color: #721c24; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Mode opératoire et analyse des risques</h1>
+  <div class="meta">
+    {{ plan.reference }}{% if plan.referenceActivite %} · {{ plan.referenceActivite }}{% endif %}
+    · édité le {{ generatedAt|date('d/m/Y') }}
+  </div>
+  <table>
+    <colgroup>
+      <col style="width:10%"><col style="width:14%"><col style="width:11%"><col style="width:12%">
+      <col style="width:10%"><col style="width:9%"><col style="width:3%"><col style="width:3%">
+      <col style="width:4%"><col style="width:18%"><col style="width:6%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Phase</th><th>Mode opératoire</th><th>Matériel / Outillage</th><th>Qui ?</th>
+        <th>Groupe de risque</th><th>Sous-groupe</th><th class="num">G</th><th class="num">P</th>
+        <th class="num">Niv.</th><th>Mesures préventives</th><th class="num">Résiduel</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.phase }}</td>
+        <td>{{ row.mode }}</td>
+        <td>{{ row.materiel }}</td>
+        <td>{{ row.qui }}</td>
+        <td>{{ row.groupe }}</td>
+        <td>{{ row.sousGroupe }}</td>
+        <td class="num">{{ row.gravite }}</td>
+        <td class="num">{{ row.probabilite }}</td>
+        <td class="num{% if row.niveau is not null %} risk-{{ row.niveau >= 15 ? 'high' : (row.niveau >= 8 ? 'mid' : 'low') }}{% endif %}">{{ row.niveau }}</td>
+        <td style="white-space:pre-wrap;">{{ row.mesures }}</td>
+        <td class="num{% if row.residuel is not null %} risk-{{ row.residuel >= 15 ? 'high' : (row.residuel >= 8 ? 'mid' : 'low') }}{% endif %}">{{ row.residuel }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11">Aucun mode opératoire.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Niveau = Gravité (G) × Probabilité (P). Faible : moins de 8 · Moyen : 8 à 14 · Élevé : 15 et plus.</p>
+</body>
+</html>

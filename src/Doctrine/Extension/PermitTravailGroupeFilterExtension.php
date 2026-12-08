@@ -16,9 +16,9 @@ use Symfony\Component\Uid\Uuid;
  *
  * `groupeId` n'est pas une colonne mappée sur PermitTravail : c'est un id
  * calculé (cf. PermitTravail::getGroupeId()) dérivé de la relation OneToOne
- * inverse vers PermitTravailGroupe (côté Général OU côté Spécialisé), donc
+ * inverse vers PermitTravailGroupe (côté Général, Hauteur OU Électrique), donc
  * ApiFilter(SearchFilter::class) ne peut pas le cibler directement. On filtre
- * ici via un JOIN sur les deux côtés possibles du groupe.
+ * ici via un JOIN sur les trois places possibles du groupe.
  */
 class PermitTravailGroupeFilterExtension implements QueryCollectionExtensionInterface
 {
@@ -48,17 +48,17 @@ class PermitTravailGroupeFilterExtension implements QueryCollectionExtensionInte
             return;
         }
 
-        $generalAlias    = $queryNameGenerator->generateJoinAlias('groupeAsGeneral');
-        $specialiseAlias = $queryNameGenerator->generateJoinAlias('groupeAsSpecialise');
-        $paramName       = $queryNameGenerator->generateParameterName('groupeId');
+        $paramName  = $queryNameGenerator->generateParameterName('groupeId');
+        $conditions = [];
+
+        foreach (['groupeAsGeneral', 'groupeAsHauteur', 'groupeAsElectrique'] as $association) {
+            $alias = $queryNameGenerator->generateJoinAlias($association);
+            $queryBuilder->leftJoin(sprintf('%s.%s', $root, $association), $alias);
+            $conditions[] = sprintf('%s.id = :%s', $alias, $paramName);
+        }
 
         $queryBuilder
-            ->leftJoin(sprintf('%s.groupeAsGeneral', $root), $generalAlias)
-            ->leftJoin(sprintf('%s.groupeAsSpecialise', $root), $specialiseAlias)
-            ->andWhere($queryBuilder->expr()->orX(
-                sprintf('%s.id = :%s', $generalAlias, $paramName),
-                sprintf('%s.id = :%s', $specialiseAlias, $paramName),
-            ))
+            ->andWhere($queryBuilder->expr()->orX(...$conditions))
             ->setParameter($paramName, Uuid::fromString($groupeId));
     }
 }

@@ -80,7 +80,7 @@
 
     /* ===== RISK MATRIX COLORS ===== */
     .risk-low  { background-color: #d4edda !important; color: #155724; font-weight: 700; }
-    .risk-mid  { background-color: #fff3cd !important; color: #856404; font-weight: 700; }
+    .risk-mid  { background-color: #ffe0b2 !important; color: #8a4b00; font-weight: 700; }
     .risk-high { background-color: #f8d7da !important; color: #721c24; font-weight: 700; }
 
     /* ===== KMZ BADGE ===== */
@@ -332,32 +332,28 @@
           <th style="width:8%;text-align:center;">Gravité</th>
           <th style="width:10%;text-align:center;">Probabilité</th>
           <th style="width:10%;text-align:center;">Niveau risque</th>
-          <th style="width:42%;">Mesures préventives</th>
+          <th style="width:32%;">Mesures préventives</th>
+          <th style="width:10%;text-align:center;">Risque résiduel</th>
         </tr>
       </thead>
       <tbody>
         {% for risque in plan.risques %}
-          {% if risque.niveauRisque <= 4 %}
-            {% set riskClass = 'risk-low' %}
-          {% elseif risque.niveauRisque <= 9 %}
-            {% set riskClass = 'risk-mid' %}
-          {% else %}
-            {% set riskClass = 'risk-high' %}
-          {% endif %}
+          {% set riskClass = 'risk-' ~ (risque.niveauRisque >= 15 ? 'high' : (risque.niveauRisque >= 8 ? 'mid' : 'low')) %}
         <tr>
           <td>{{ risque.description }}</td>
           <td style="text-align:center;">{{ risque.gravite }}/5</td>
           <td style="text-align:center;">{{ risque.probabilite }}/5</td>
           <td class="{{ riskClass }}" style="text-align:center;">{{ risque.niveauRisque }}</td>
           <td style="white-space:pre-wrap;">{{ risque.mesuresPreventives }}</td>
+          <td{% if risque.risqueResiduel is not null %} class="risk-{{ risque.risqueResiduel >= 15 ? 'high' : (risque.risqueResiduel >= 8 ? 'mid' : 'low') }}"{% endif %} style="text-align:center;">{{ risque.risqueResiduel ?? '—' }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     <div style="margin-top:6px;display:flex;gap:12px;font-size:8pt;">
-      <span><span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #ccc;vertical-align:middle;"></span> Faible (1–4)</span>
-      <span><span style="display:inline-block;width:12px;height:12px;background:#fff3cd;border:1px solid #ccc;vertical-align:middle;"></span> Modéré (5–9)</span>
-      <span><span style="display:inline-block;width:12px;height:12px;background:#f8d7da;border:1px solid #ccc;vertical-align:middle;"></span> Élevé (10–25)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #ccc;vertical-align:middle;"></span> Faible (1–7)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:#ffe0b2;border:1px solid #ccc;vertical-align:middle;"></span> Moyen (8–14)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:#f8d7da;border:1px solid #ccc;vertical-align:middle;"></span> Élevé (15–25)</span>
     </div>
   </div>
   {% endif %}
@@ -371,7 +367,6 @@
         <tr>
           <th>Type de document</th>
           <th>Type MIME</th>
-          <th>Date d'upload</th>
           <th style="text-align:center;">Statut</th>
         </tr>
       </thead>
@@ -383,7 +378,6 @@
           <tr>
             <td style="font-weight:600;">{{ type|replace({'_': ' '}) }}</td>
             <td>—</td>
-            <td>—</td>
             <td style="text-align:center;"><span style="color:#721c24;">✗ Manquant</span></td>
           </tr>
           {% else %}
@@ -391,7 +385,6 @@
           <tr>
             <td style="font-weight:600;">{{ type|replace({'_': ' '}) }}{% if docs|length > 1 %} ({{ loop.index }}/{{ docs|length }}){% endif %}</td>
             <td>{{ doc.nonApplicable ? '—' : doc.mimeType }}</td>
-            <td>{{ (doc.capturedAt ?? doc.uploadedAt)|date('d/m/Y H:i') }}</td>
             <td style="text-align:center;">
               {% if doc.nonApplicable %}
                 <span style="color:#555;font-weight:700;">N/A</span>

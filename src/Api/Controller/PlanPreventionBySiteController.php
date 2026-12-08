@@ -8,6 +8,7 @@ use App\Domain\User\Entity\User;
 use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\PermitTravail\Enum\TypePermitTravail;
 use App\Domain\PermitTravail\Repository\PermitTravailGroupeRepository;
+use App\Domain\PermitTravail\Service\PlanEntrepriseRule;
 use App\Domain\PlanPrevention\Entity\ModeOperatoirePlanPrevention;
 use App\Domain\PlanPrevention\Entity\PhasePlanPrevention;
 use App\Domain\Entreprise\Service\AgentProjetScope;
@@ -63,9 +64,9 @@ class PlanPreventionBySiteController extends AbstractController
             $permitGeneralId = null;
 
             if ($isNouveauSite) {
-                // Nouveau site : le plan reste sélectionnable tant que la paire
-                // Général + H/E n'est pas complète (2 permis obligatoires).
-                if ($groupe !== null && $groupe->getPermitSpecialise() !== null) {
+                // Nouveau site : le plan reste sélectionnable tant qu'il reste un
+                // permis Hauteur ou Électrique à rattacher au Général.
+                if ($groupe?->getPermitHauteur() !== null && $groupe->getPermitElectrique() !== null) {
                     continue;
                 }
 
@@ -102,6 +103,8 @@ class PlanPreventionBySiteController extends AbstractController
                 'typeIntervention'  => $plan->getTypeIntervention(),
                 'process'           => $plan->getProcess(),
                 'permitGeneralId'   => $permitGeneralId,
+                'permitHauteurId'   => $groupe?->getPermitHauteur()?->getId()?->toRfc4122(),
+                'permitElectriqueId' => $groupe?->getPermitElectrique()?->getId()?->toRfc4122(),
                 'planificationSites' => $resolvedSites,
                 'risques'           => array_map(
                     static fn ($r): array => [
@@ -152,18 +155,7 @@ class PlanPreventionBySiteController extends AbstractController
             return false;
         }
 
-        foreach (['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_DIRECTION', 'ROLE_HSE', 'ROLE_CHEF_PROJET'] as $role) {
-            if (in_array($role, $user->getRoles(), true)) {
-                return true;
-            }
-        }
-
-        $userEntreprise = $user->getEntreprise()?->getId();
-        $planEntreprise = $plan->getCreatedBy()?->getEntreprise()?->getId();
-        if ($userEntreprise === null || $planEntreprise === null || (string) $userEntreprise !== (string) $planEntreprise) {
-            return false;
-        }
-
-        return $this->agentScope->allows($user, $plan->getPlanificationId());
+        return PlanEntrepriseRule::allows($user, $plan)
+            && $this->agentScope->allows($user, $plan->getPlanificationId());
     }
 }

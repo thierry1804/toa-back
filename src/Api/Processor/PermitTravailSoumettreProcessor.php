@@ -7,11 +7,9 @@ namespace App\Api\Processor;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Domain\PermitTravail\Entity\PermitTravail;
-use App\Domain\PermitTravail\Enum\ProcessusPermitTravail;
 use App\Domain\PermitTravail\Enum\StatutPermitTravail;
 use App\Domain\PermitTravail\Enum\TypeDocumentPermitTravail;
 use App\Domain\PermitTravail\Enum\TypePermitTravail;
-use App\Domain\PermitTravail\Repository\PermitTravailGroupeRepository;
 use App\Domain\PermitTravail\Service\PermitDocumentRequirementResolver;
 use App\Domain\PermitTravail\Service\PermitTravailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,7 +22,6 @@ final class PermitTravailSoumettreProcessor implements ProcessorInterface
         #[Autowire(service: 'api_platform.doctrine.orm.state.persist_processor')]
         private readonly ProcessorInterface $persistProcessor,
         private readonly EntityManagerInterface $entityManager,
-        private readonly PermitTravailGroupeRepository $groupeRepository,
         private readonly PermitDocumentRequirementResolver $documentRequirementResolver,
         private readonly PermitTravailNotificationService $notificationService,
     ) {
@@ -57,14 +54,6 @@ final class PermitTravailSoumettreProcessor implements ProcessorInterface
             );
         }
 
-        // NOUVEAU_SITE: both GENERAL + specialise must be submitted together.
-        // Hors Nouveau site : chaque type (Général / Électrique / Hauteur) se
-        // soumet indépendamment — plus d'exigence de Général préalable.
-        $companion = null;
-        if ($permit->getProcessus() === ProcessusPermitTravail::NOUVEAU_SITE) {
-            $companion = $this->checkNouveauSitePair($permit);
-        }
-
         $permit->setStatut(StatutPermitTravail::SOUMIS);
         $permit->setSoumisAt(new \DateTimeImmutable());
 
@@ -75,9 +64,6 @@ final class PermitTravailSoumettreProcessor implements ProcessorInterface
         $result = $this->persistProcessor->process($permit, $operation, $uriVariables, $context);
 
         $this->notificationService->notifierSoumission($permit);
-        if ($companion !== null) {
-            $this->notificationService->notifierSoumission($companion);
-        }
 
         return $result;
     }
@@ -137,48 +123,5 @@ final class PermitTravailSoumettreProcessor implements ProcessorInterface
         if ($lines !== []) {
             throw new UnprocessableEntityHttpException('photos_installations_manquantes: ' . implode(',', $lines));
         }
-    }
-
-    private function checkNouveauSitePair(PermitTravail $permit): ?PermitTravail
-    {
-        $groupe = $this->groupeRepository->findByCodeSiteAndPlan(
-            $permit->getCodeSite(),
-            $permit->getPlanPrevention(),
-        );
-
-        if ($groupe === null || $groupe->getPermitSpecialise() === null) {
-            throw new UnprocessableEntityHttpException('permit_travail.deux_permis_requis_nouveau_site');
-        }
-
-        $other = $groupe->getPermitGeneral()?->getId() === $permit->getId()
-            ? $groupe->getPermitSpecialise()
-            : $groupe->getPermitGeneral();
-
-        if ($other === null) {
-            throw new UnprocessableEntityHttpException('permit_travail.deux_permis_requis_nouveau_site');
-        }
-
-        if ($other->getStatut() === StatutPermitTravail::BROUILLON) {
-            // Companion is still a draft — auto-submit it in the same transaction
-            // if it has all required documents and engagement accepted.
-            $missingCompanion = $this->findMissingDocumentTypes($other);
-            if (!empty($missingCompanion)) {
-                throw new UnprocessableEntityHttpException('permit_travail.deux_permis_requis_nouveau_site');
-            }
-
-            if (!$other->isEngagementAccepte()) {
-                throw new UnprocessableEntityHttpException('permit_travail.deux_permis_requis_nouveau_site');
-            }
-
-            $other->setStatut(StatutPermitTravail::SOUMIS);
-            $other->setSoumisAt(new \DateTimeImmutable());
-            if ($other->getEngagementAccepteAt() === null) {
-                $other->setEngagementAccepteAt(new \DateTimeImmutable());
-            }
-
-            return $other;
-        }
-
-        return null;
     }
 }

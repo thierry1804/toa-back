@@ -86,4 +86,13 @@ class UploadRulesTest extends TestCase
             $this->assertContains($mime, UploadRules::ALLOWED_MIME_TYPES);
         }
     }
+
+    public function testOldCaptureIsAcceptedWhenAgeIsNotLimited(): void
+    {
+        $request = new Request(request: ['capturedAt' => '2026-08-01T10:00:00+00:00']);
+
+        $result = UploadRules::capturedAt($request, self::now(), limitAge: false);
+
+        $this->assertSame('2026-08-01', $result->format('Y-m-d'));
+    }
 }

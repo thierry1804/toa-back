@@ -10,6 +10,7 @@ use App\Domain\Menu\Service\PermissionChecker;
 use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\PermitTravail\Enum\ProcessusPermitTravail;
 use App\Domain\PermitTravail\Enum\StatutPermitTravail;
+use App\Domain\PermitTravail\Enum\TypePermitTravail;
 use App\Domain\PermitTravail\Repository\PermitTravailGroupeRepository;
 use App\Domain\User\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -56,25 +57,22 @@ final class PermitTravailDeleteProcessor implements ProcessorInterface
 
         $toDelete = [$data];
 
-        if ($data->getProcessus() === ProcessusPermitTravail::NOUVEAU_SITE) {
-            $groupe = $this->groupeRepository->findByCodeSiteAndPlan($data->getCodeSite(), $data->getPlanPrevention());
-
-            if ($groupe !== null) {
-                $companion = $groupe->getPermitGeneral()?->getId() === $data->getId()
-                    ? $groupe->getPermitSpecialise()
-                    : $groupe->getPermitGeneral();
-
-                if ($companion !== null) {
-                    if ($companion->getStatut() !== StatutPermitTravail::BROUILLON) {
-                        throw new ConflictHttpException('permit_travail.groupe_delete_conflict_statut_not_brouillon');
-                    }
-
-                    if (!$canBypass && $companion->getCreatedBy()?->getUserIdentifier() !== $user?->getUserIdentifier()) {
-                        throw new AccessDeniedException('permit_travail.groupe_delete_conflict_owner');
-                    }
-
-                    $toDelete[] = $companion;
+        // Nouveau site : un Général emporte ses permis Hauteur/Électrique. Supprimer
+        // un permis rattaché ne touche pas au Général, soumis indépendamment.
+        if (
+            $data->getProcessus() === ProcessusPermitTravail::NOUVEAU_SITE
+            && $data->getType() === TypePermitTravail::GENERAL
+        ) {
+            foreach ($this->groupeRepository->findByPermit($data)?->getPermitsSpecialises() ?? [] as $companion) {
+                if ($companion->getStatut() !== StatutPermitTravail::BROUILLON) {
+                    throw new ConflictHttpException('permit_travail.groupe_delete_conflict_statut_not_brouillon');
                 }
+
+                if (!$canBypass && $companion->getCreatedBy()?->getUserIdentifier() !== $user?->getUserIdentifier()) {
+                    throw new AccessDeniedException('permit_travail.groupe_delete_conflict_owner');
+                }
+
+                $toDelete[] = $companion;
             }
         }
 

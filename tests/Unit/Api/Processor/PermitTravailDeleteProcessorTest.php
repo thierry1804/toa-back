@@ -84,7 +84,7 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $this->addDocument($specialise, 'permits-travail/specialise/doc.pdf');
 
         $groupe = $this->buildGroupe($general, $specialise);
-        $this->groupeRepository->method('findByCodeSiteAndPlan')->willReturn($groupe);
+        $this->groupeRepository->method('findByPermit')->willReturn($groupe);
 
         $this->setActor($owner);
         $this->mockBypass(false);
@@ -119,7 +119,7 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $specialise = $this->buildPermit($owner, StatutPermitTravail::SOUMIS, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::ELECTRIQUE);
 
         $groupe = $this->buildGroupe($general, $specialise);
-        $this->groupeRepository->method('findByCodeSiteAndPlan')->willReturn($groupe);
+        $this->groupeRepository->method('findByPermit')->willReturn($groupe);
 
         $this->setActor($owner);
         $this->mockBypass(false);
@@ -140,7 +140,7 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $specialise = $this->buildPermit($someoneElse, StatutPermitTravail::BROUILLON, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::ELECTRIQUE);
 
         $groupe = $this->buildGroupe($general, $specialise);
-        $this->groupeRepository->method('findByCodeSiteAndPlan')->willReturn($groupe);
+        $this->groupeRepository->method('findByPermit')->willReturn($groupe);
 
         $this->setActor($owner);
         $this->mockBypass(false);
@@ -200,7 +200,7 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $specialise = $this->buildPermit($owner, StatutPermitTravail::BROUILLON, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::ELECTRIQUE);
 
         $groupe = $this->buildGroupe($general, $specialise);
-        $this->groupeRepository->method('findByCodeSiteAndPlan')->willReturn($groupe);
+        $this->groupeRepository->method('findByPermit')->willReturn($groupe);
 
         $this->setActor($hse);
         $this->mockBypass(true);
@@ -211,6 +211,20 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $result = $this->processor->process($general, new Delete());
 
         $this->assertNull($result);
+    }
+
+    public function testDeletingASpecialisedDraftKeepsTheSubmittedGeneral(): void
+    {
+        $owner = $this->buildUser('owner@toa.local', 1);
+        $general = $this->buildPermit($owner, StatutPermitTravail::SOUMIS, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::GENERAL);
+        $hauteur = $this->buildPermit($owner, StatutPermitTravail::BROUILLON, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::HAUTEUR);
+        $this->groupeRepository->method('findByPermit')->willReturn($this->buildGroupe($general, $hauteur));
+        $this->setActor($owner);
+        $this->mockBypass(false);
+
+        $this->entityManager->expects($this->once())->method('remove')->with($hauteur);
+
+        $this->processor->process($hauteur, new Delete());
     }
 
     private function mockBypass(bool $bypass): void
@@ -233,7 +247,9 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $groupe->setCodeSite((string) $general->getCodeSite());
         $groupe->setCreatedBy($general->getCreatedBy());
         $groupe->setPermitGeneral($general);
-        $groupe->setPermitSpecialise($specialise);
+        if ($specialise !== null) {
+            $groupe->attachSpecialise($specialise);
+        }
 
         return $groupe;
     }

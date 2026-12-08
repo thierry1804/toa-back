@@ -15,11 +15,11 @@ final class GotenbergPdfService
         private readonly string $gotenbergUrl,
     ) {}
 
-    public function htmlToPdf(string $htmlContent): string
+    public function htmlToPdf(string $htmlContent, bool $landscape = false): string
     {
         $formData = new FormDataPart([
             'files' => new DataPart($htmlContent, 'index.html', 'text/html'),
-            'landscape' => 'false',
+            'landscape' => $landscape ? 'true' : 'false',
             'printBackground' => 'true',
             'marginTop' => '1',
             'marginBottom' => '1',

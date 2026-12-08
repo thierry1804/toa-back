@@ -63,6 +63,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/permits-travail/{id}',
             requirements: ['id' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'],
             security: "is_granted('PERMIT_TRAVAIL_EDIT', object)",
+            // Contrôle sur l'objet modifié : interdit de déplacer un permis vers un projet non affecté.
+            securityPostDenormalize: "is_granted('PERMIT_TRAVAIL_VIEW', object) and (previous_object.getPlanPrevention() === object.getPlanPrevention() or is_granted('PERMIT_TRAVAIL_PLAN', object))",
         ),
         new Delete(
             uriTemplate: '/permits-travail/{id}',
@@ -70,17 +72,17 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('PERMIT_TRAVAIL_DELETE', object)",
             processor: PermitTravailDeleteProcessor::class,
             description: 'Supprime un permis de travail en BROUILLON appartenant à l\'utilisateur connecté. '
-                . 'Pour un processus "Nouveau site", le permis Général et son compagnon Électrique/Hauteur '
-                . '(s\'il existe) sont supprimés ensemble ; la suppression est refusée (409) si l\'un des deux '
+                . 'Pour un processus "Nouveau site", supprimer le permis Général supprime aussi ses permis '
+                . 'Hauteur/Électrique en brouillon ; la suppression est refusée (409) si l\'un d\'eux '
                 . 'n\'est plus en BROUILLON, ou (403) s\'il appartient à un autre utilisateur.',
             openapi: new OpenApiOperation(
                 summary: 'Supprime un permis de travail en brouillon',
                 description: 'Supprime un permis de travail, uniquement si son statut est BROUILLON et que '
                     . 'l\'utilisateur connecté en est le créateur (sauf rôle avec bypass, ex. HSE/admin). '
-                    . 'Pour un processus "Nouveau site", le permis Général et son compagnon '
-                    . 'Électrique/Hauteur sont supprimés ensemble dans une même transaction : si le '
-                    . 'compagnon n\'est plus en BROUILLON, la requête échoue en 409 ; s\'il appartient à un '
-                    . 'autre utilisateur, elle échoue en 403. Les documents associés (fichiers et lignes en '
+                    . 'Pour un processus "Nouveau site", supprimer le permis Général supprime dans la même '
+                    . 'transaction ses permis Hauteur/Électrique : si l\'un d\'eux n\'est plus en BROUILLON, '
+                    . 'la requête échoue en 409 ; s\'il appartient à un autre utilisateur, elle échoue en 403. '
+                    . 'Supprimer un permis Hauteur/Électrique ne supprime que lui. Les documents associés (fichiers et lignes en '
                     . 'base) sont supprimés avec le(s) permis.',
             ),
         ),
@@ -289,10 +291,17 @@ class PermitTravail
     #[ORM\OneToOne(mappedBy: 'permitGeneral', targetEntity: PermitTravailGroupe::class)]
     private ?PermitTravailGroupe $groupeAsGeneral = null;
 
-    #[ORM\OneToOne(mappedBy: 'permitSpecialise', targetEntity: PermitTravailGroupe::class)]
-    private ?PermitTravailGroupe $groupeAsSpecialise = null;
+    #[ORM\OneToOne(mappedBy: 'permitHauteur', targetEntity: PermitTravailGroupe::class)]
+    private ?PermitTravailGroupe $groupeAsHauteur = null;
+
+    #[ORM\OneToOne(mappedBy: 'permitElectrique', targetEntity: PermitTravailGroupe::class)]
+    private ?PermitTravailGroupe $groupeAsElectrique = null;
 
     private ?PermitTravailGroupe $groupeTransient = null;
+
+    /** Saisie à la création : Général auquel rattacher ce permis Hauteur ou Électrique (non persisté). */
+    #[Groups(['permit_travail:write'])]
+    private ?string $permisGeneralId = null;
 
     public function __construct()
     {
@@ -647,14 +656,30 @@ class PermitTravail
     #[Groups(['permit_travail:read'])]
     public function getGroupeId(): ?string
     {
-        $groupe = $this->groupeAsGeneral ?? $this->groupeAsSpecialise ?? $this->groupeTransient;
-        return $groupe?->getId()?->toRfc4122();
+        return $this->getGroupe()?->getId()?->toRfc4122();
+    }
+
+    private function getGroupe(): ?PermitTravailGroupe
+    {
+        return $this->groupeAsGeneral ?? $this->groupeAsHauteur ?? $this->groupeAsElectrique ?? $this->groupeTransient;
+    }
+
+    public function getPermisGeneralId(): ?string
+    {
+        return $this->permisGeneralId;
+    }
+
+    public function setPermisGeneralId(?string $permisGeneralId): static
+    {
+        $this->permisGeneralId = $permisGeneralId;
+
+        return $this;
     }
 
     #[Groups(['permit_travail:read'])]
     public function getPermitsGroupe(): array
     {
-        $groupe = $this->groupeAsGeneral ?? $this->groupeAsSpecialise ?? $this->groupeTransient;
+        $groupe = $this->getGroupe();
         if ($groupe === null) {
             return [];
         }
@@ -662,10 +687,7 @@ class PermitTravail
         $myId = $this->id?->toRfc4122();
         $result = [];
 
-        foreach ([$groupe->getPermitGeneral(), $groupe->getPermitSpecialise()] as $companion) {
-            if ($companion === null) {
-                continue;
-            }
+        foreach ($groupe->getPermits() as $companion) {
             if ($companion->getId()?->toRfc4122() === $myId) {
                 continue;
             }
