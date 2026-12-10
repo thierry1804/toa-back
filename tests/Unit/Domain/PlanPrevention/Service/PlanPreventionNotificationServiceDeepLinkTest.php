@@ -110,7 +110,6 @@ class PlanPreventionNotificationServiceDeepLinkTest extends TestCase
     {
         $plan = new PlanPrevention();
         $idProp = new \ReflectionProperty(PlanPrevention::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($plan, Uuid::v7());
 
         return $plan;

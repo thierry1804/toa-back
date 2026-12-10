@@ -198,11 +198,9 @@ class InterventionDetailHseControllerTest extends TestCase
         $intervention->setStatut($statut);
 
         $idProperty = new \ReflectionProperty(Intervention::class, 'id');
-        $idProperty->setAccessible(true);
         $idProperty->setValue($intervention, Uuid::v7());
 
         $createdAtProperty = new \ReflectionProperty(Intervention::class, 'createdAt');
-        $createdAtProperty->setAccessible(true);
         $createdAtProperty->setValue($intervention, new \DateTimeImmutable('2026-01-01'));
 
         if ($permitCreator !== null || $chefProjet !== null) {
@@ -236,11 +234,9 @@ class InterventionDetailHseControllerTest extends TestCase
         $suivi->setAvancementPourcentage($avancement);
 
         $idProperty = new \ReflectionProperty(SuiviJournalier::class, 'id');
-        $idProperty->setAccessible(true);
         $idProperty->setValue($suivi, Uuid::v7());
 
         $suivisProperty = new \ReflectionProperty(Intervention::class, 'suivis');
-        $suivisProperty->setAccessible(true);
         $suivisProperty->getValue($intervention)->add($suivi);
     }
 
@@ -250,7 +246,6 @@ class InterventionDetailHseControllerTest extends TestCase
         $entreprise->setNom('Entreprise ' . uniqid());
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, Uuid::v7());
 
         return $entreprise;
@@ -266,7 +261,6 @@ class InterventionDetailHseControllerTest extends TestCase
         $user->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, self::$nextUserId++);
 
         return $user;

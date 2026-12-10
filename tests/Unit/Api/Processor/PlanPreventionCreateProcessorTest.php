@@ -59,7 +59,6 @@ class PlanPreventionCreateProcessorTest extends TestCase
     {
         $planification = (new ActivityPlanning())->setCreatedBy($createdBy);
         $ref = new \ReflectionProperty($planification, 'id');
-        $ref->setAccessible(true);
         $ref->setValue($planification, 42);
 
         return $planification;

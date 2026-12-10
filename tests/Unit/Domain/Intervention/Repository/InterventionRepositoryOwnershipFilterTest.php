@@ -77,7 +77,6 @@ final class InterventionRepositoryOwnershipFilterTest extends TestCase
         $repository = (new \ReflectionClass(InterventionRepository::class))->newInstanceWithoutConstructor();
 
         $method = new \ReflectionMethod(InterventionRepository::class, 'applyOwnershipFilter');
-        $method->setAccessible(true);
         $method->invoke($repository, $qb, $currentUser, $isHse);
     }
 
@@ -101,7 +100,6 @@ final class InterventionRepositoryOwnershipFilterTest extends TestCase
         $entreprise->setNom('Entreprise ' . uniqid());
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, Uuid::v7());
 
         return $entreprise;
@@ -115,7 +113,6 @@ final class InterventionRepositoryOwnershipFilterTest extends TestCase
         $user->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, 1);
 
         return $user;

@@ -91,7 +91,6 @@ class EntrepriseVoterTest extends TestCase
         $entreprise->setNom('Acme');
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, Uuid::v7());
 
         return $entreprise;
@@ -107,7 +106,6 @@ class EntrepriseVoterTest extends TestCase
         $user->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, 7);
 
         return $user;

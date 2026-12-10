@@ -200,7 +200,6 @@ class PvValiderProcessorTest extends TestCase
         $permit->setStatut($statut);
 
         $reflection = new \ReflectionProperty(PermitTravail::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($permit, Uuid::v7());
 
         return $permit;
@@ -213,7 +212,6 @@ class PvValiderProcessorTest extends TestCase
         $intervention->setPermitTravail($permit);
 
         $reflection = new \ReflectionProperty(Intervention::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($intervention, Uuid::v7());
 
         return $intervention;
@@ -226,7 +224,6 @@ class PvValiderProcessorTest extends TestCase
         $pv->setStatut($statut);
 
         $reflection = new \ReflectionProperty(PvReceptionPdf::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($pv, Uuid::v7());
 
         return $pv;

@@ -135,7 +135,6 @@ class InterventionRepositoryLatestAvancementTest extends TestCase
     private function invokeFetchLatest(InterventionRepository $repository, array $interventionIds): array
     {
         $method = new \ReflectionMethod(InterventionRepository::class, 'fetchLatestAvancementByIntervention');
-        $method->setAccessible(true);
 
         /** @var array<string, int> $result */
         $result = $method->invoke($repository, $interventionIds);

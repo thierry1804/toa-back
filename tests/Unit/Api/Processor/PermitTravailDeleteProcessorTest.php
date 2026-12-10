@@ -160,11 +160,9 @@ class PermitTravailDeleteProcessorTest extends TestCase
 
         $intervention = new Intervention();
         $interventionIdProp = new \ReflectionProperty(Intervention::class, 'id');
-        $interventionIdProp->setAccessible(true);
         $interventionIdProp->setValue($intervention, Uuid::v7());
 
         $permitInterventionProp = new \ReflectionProperty(PermitTravail::class, 'intervention');
-        $permitInterventionProp->setAccessible(true);
         $permitInterventionProp->setValue($permit, $intervention);
 
         $this->setActor($owner);
@@ -278,7 +276,6 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $permit->setCreatedBy($createdBy);
 
         $reflection = new \ReflectionProperty(PermitTravail::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($permit, Uuid::v7());
 
         return $permit;
@@ -293,7 +290,6 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $user->setRoles(['ROLE_PRESTATAIRE']);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, $id);
 
         return $user;

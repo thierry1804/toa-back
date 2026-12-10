@@ -47,7 +47,6 @@ class PlanPreventionRefuserProcessorTest extends TestCase
 
         $this->user = (new User())->setEmail('hse@toa.mg');
         $idProp = new \ReflectionProperty(User::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($this->user, 7);
 
         $this->tokenStorage->method('getToken')->willReturn(
@@ -164,7 +163,6 @@ class PlanPreventionRefuserProcessorTest extends TestCase
     {
         $plan = (new PlanPrevention())->setStatut($statut);
         $idProp = new \ReflectionProperty(PlanPrevention::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($plan, Uuid::v7());
 
         return $plan;

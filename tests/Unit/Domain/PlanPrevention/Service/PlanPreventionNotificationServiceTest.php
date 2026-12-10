@@ -133,7 +133,6 @@ class PlanPreventionNotificationServiceTest extends TestCase
     {
         $entreprise = (new Entreprise())->setNom('ACME');
         $idProp = new \ReflectionProperty(Entreprise::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($entreprise, \Symfony\Component\Uid\Uuid::v7());
 
         $prestataire = $this->userWithId(1, (new User())->setEmail('presta@acme.mg')->setRoles(['ROLE_PRESTATAIRE'])->setEntreprise($entreprise));
@@ -167,7 +166,6 @@ class PlanPreventionNotificationServiceTest extends TestCase
     {
         $entreprise = (new Entreprise())->setNom('ACME');
         $idProp = new \ReflectionProperty(Entreprise::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($entreprise, \Symfony\Component\Uid\Uuid::v7());
 
         $prestataire = $this->userWithId(42, (new User())->setEmail('presta@acme.mg')->setEntreprise($entreprise));
@@ -184,7 +182,6 @@ class PlanPreventionNotificationServiceTest extends TestCase
     private function userWithId(int $id, User $user): User
     {
         $idProp = new \ReflectionProperty(User::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($user, $id);
 
         return $user;

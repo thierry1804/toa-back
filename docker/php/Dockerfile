@@ -1,6 +1,6 @@
 FROM php:8.3-fpm-bullseye
 
-ARG PHP_PATCHED_VERSION=8.3.37
+ARG PHP_PATCHED_VERSION=8.5.13
 
 # Bullseye a atteint sa fin de vie (depots deb.debian.org en 404) ->
 # bascule sur l'archive figee pour cette etape de build.
@@ -47,6 +47,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 20/11/2026 : bump vers la 8.3.37 (sortie le 19/11/2026), qui corrige plusieurs
 # CVE dont des RCE (session, cache timezone) et une elevation de privilege
 # locale via FPM (CVE-2026-129481/126714/115560/129496/129291, entre autres).
+#
+# 10/12/2026 : bump vers la 8.5.13 (branche active, support securite jusqu'au
+# 31/12/2029, contre le 31/12/2027 pour 8.3). Suite de tests backend (308/308)
+# validee sans regression sur cette version. --enable-opcache retire du
+# configure ci-dessous : flag supprime en 8.5, Opcache est compile par defaut.
 RUN cd /usr/src \
     && wget -q https://www.php.net/distributions/php-${PHP_PATCHED_VERSION}.tar.xz \
     && tar xf php-${PHP_PATCHED_VERSION}.tar.xz \
@@ -77,7 +82,6 @@ RUN cd /usr/src \
         --with-fpm-user=www-data \
         --with-fpm-group=www-data \
         --enable-intl \
-        --enable-opcache \
         --with-pdo-pgsql \
         --with-zip \
         --enable-gd --with-jpeg --with-freetype \
@@ -87,6 +91,10 @@ RUN cd /usr/src \
 
 RUN pecl install redis \
 && docker-php-ext-enable redis
+
+# Opcache est compile en dur depuis PHP 8.5 (plus de zend_extension=opcache.so) ;
+# supprime l'ini herite de l'image de base qui tente encore de le charger comme module.
+RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini

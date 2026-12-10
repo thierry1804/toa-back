@@ -174,7 +174,6 @@ class PlanPreventionBySiteControllerTest extends TestCase
 
         if ($createdAt !== null) {
             $ref = new \ReflectionProperty(PermitTravail::class, 'createdAt');
-            $ref->setAccessible(true);
             $ref->setValue($permit, $createdAt);
         }
 
@@ -184,7 +183,6 @@ class PlanPreventionBySiteControllerTest extends TestCase
     private function setId(object $entity, Uuid $uuid): void
     {
         $ref = new \ReflectionProperty($entity, 'id');
-        $ref->setAccessible(true);
         $ref->setValue($entity, $uuid);
     }
 

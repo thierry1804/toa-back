@@ -99,7 +99,6 @@ class SuiviJournalierUpdateProcessorTest extends TestCase
         $suivi = $this->buildSuivi($intervention, '2026-01-01', 15);
 
         $reflection = new \ReflectionProperty(SuiviJournalier::class, 'avancementPourcentage');
-        $reflection->setAccessible(true);
         $reflection->setValue($suivi, 150);
 
         $this->expectException(UnprocessableEntityHttpException::class);
@@ -118,7 +117,6 @@ class SuiviJournalierUpdateProcessorTest extends TestCase
         $intervention->setStatut($statut);
 
         $reflection = new \ReflectionProperty(Intervention::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($intervention, Uuid::v7());
 
         return $intervention;

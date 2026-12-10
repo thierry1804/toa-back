@@ -75,14 +75,12 @@ class TombstoneRecorderSubscriberTest extends TestCase
     private function setId(object $entity, string $uuid): void
     {
         $reflection = new \ReflectionProperty($entity, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entity, Uuid::fromString($uuid));
     }
 
     private function setIntId(object $entity, int $id): void
     {
         $reflection = new \ReflectionProperty($entity, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entity, $id);
     }
 }

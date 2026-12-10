@@ -134,7 +134,6 @@ final class ActivityPlanningVoterTest extends TestCase
         $entreprise->setNom('Entreprise ' . uniqid());
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, Uuid::v7());
 
         return $entreprise;
@@ -153,7 +152,6 @@ final class ActivityPlanningVoterTest extends TestCase
         $planning->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(ActivityPlanning::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($planning, 1);
 
         return $planning;
@@ -169,7 +167,6 @@ final class ActivityPlanningVoterTest extends TestCase
         $user->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, $id);
 
         return $user;

@@ -107,7 +107,6 @@ class PermitTravailNotificationServiceDeepLinkTest extends TestCase
     {
         $permit = (new PermitTravail())->setReference('PT-001')->setCodeSite('SITE-1');
         $idProp = new \ReflectionProperty(PermitTravail::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($permit, Uuid::v7());
 
         return $permit;

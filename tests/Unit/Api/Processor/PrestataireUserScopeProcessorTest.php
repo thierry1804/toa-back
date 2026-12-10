@@ -370,7 +370,6 @@ class PrestataireUserScopeProcessorTest extends TestCase
         $entreprise->setNom('Entreprise ' . uniqid());
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, \Symfony\Component\Uid\Uuid::v7());
 
         return $entreprise;
@@ -386,7 +385,6 @@ class PrestataireUserScopeProcessorTest extends TestCase
         $user->setEntreprise($entreprise);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, $id);
 
         return $user;

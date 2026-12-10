@@ -138,7 +138,6 @@ class SuiviJournalierCreateProcessorTest extends TestCase
         $intervention->setStatut($statut);
 
         $reflection = new \ReflectionProperty(Intervention::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($intervention, Uuid::v7());
 
         return $intervention;

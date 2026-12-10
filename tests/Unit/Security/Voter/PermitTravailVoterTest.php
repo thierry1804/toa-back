@@ -204,7 +204,6 @@ class PermitTravailVoterTest extends TestCase
         $permit->setCreatedBy($createdBy);
 
         $reflection = new \ReflectionProperty(PermitTravail::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($permit, Uuid::v7());
 
         return $permit;
@@ -219,7 +218,6 @@ class PermitTravailVoterTest extends TestCase
         $user->setRoles(['ROLE_PRESTATAIRE']);
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, $id);
 
         return $user;

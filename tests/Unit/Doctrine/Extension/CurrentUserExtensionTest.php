@@ -147,7 +147,6 @@ final class CurrentUserExtensionTest extends TestCase
         $entreprise->setNom('Entreprise ' . uniqid());
 
         $reflection = new \ReflectionProperty(Entreprise::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($entreprise, Uuid::v7());
 
         return $entreprise;

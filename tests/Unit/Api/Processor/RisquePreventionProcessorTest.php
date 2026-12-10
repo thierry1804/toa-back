@@ -34,7 +34,6 @@ class RisquePreventionProcessorTest extends TestCase
 
         $this->plan = new PlanPrevention();
         $idProp = new \ReflectionProperty(PlanPrevention::class, 'id');
-        $idProp->setAccessible(true);
         $idProp->setValue($this->plan, Uuid::v7());
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
