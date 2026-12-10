@@ -1,3 +1,8 @@
+# Le tag reste "8.3" mais ne sert que de socle (OS Debian Bullseye, user
+# www-data, structure /usr/local/etc/php) : le RUN plus bas recompile PHP
+# depuis les sources en version PHP_PATCHED_VERSION et ecrase le binaire
+# 8.3 fourni par cette image. La version reellement installee est celle
+# du build-arg ci-dessous (verifier avec `php -v` dans le container).
 FROM php:8.3-fpm-bullseye
 
 ARG PHP_PATCHED_VERSION=8.5.13
