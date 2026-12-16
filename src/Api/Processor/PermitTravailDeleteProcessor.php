@@ -65,7 +65,14 @@ final class PermitTravailDeleteProcessor implements ProcessorInterface
         ) {
             foreach ($this->groupeRepository->findByPermit($data)?->getPermitsSpecialises() ?? [] as $companion) {
                 if ($companion->getStatut() !== StatutPermitTravail::BROUILLON) {
-                    throw new ConflictHttpException('permit_travail.groupe_delete_conflict_statut_not_brouillon');
+                    if (!$canBypass) {
+                        throw new ConflictHttpException('permit_travail.groupe_delete_conflict_statut_not_brouillon');
+                    }
+
+                    // Bypass (Superadmin/HSE) : le Général bloqué est supprime seul, le compagnon
+                    // deja avance (SOUMIS ou plus) reste intact — seul le lien au groupe est coupe
+                    // (FK ON DELETE SET NULL), sans perte du travail deja effectue dessus.
+                    continue;
                 }
 
                 if (!$canBypass && $companion->getCreatedBy()?->getUserIdentifier() !== $user?->getUserIdentifier()) {

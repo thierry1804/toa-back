@@ -211,6 +211,27 @@ class PermitTravailDeleteProcessorTest extends TestCase
         $this->assertNull($result);
     }
 
+    public function testBypassRoleDeletesBlockedGeneralAloneWhenCompanionHasProgressed(): void
+    {
+        $owner = $this->buildUser('owner@toa.local', 1);
+        $hse = $this->buildUser('hse@toa.local', 2);
+        $general = $this->buildPermit($owner, StatutPermitTravail::BROUILLON, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::GENERAL);
+        $specialise = $this->buildPermit($owner, StatutPermitTravail::SOUMIS, ProcessusPermitTravail::NOUVEAU_SITE, TypePermitTravail::ELECTRIQUE);
+
+        $groupe = $this->buildGroupe($general, $specialise);
+        $this->groupeRepository->method('findByPermit')->willReturn($groupe);
+
+        $this->setActor($hse);
+        $this->mockBypass(true);
+
+        $this->entityManager->expects($this->once())->method('remove')->with($general);
+        $this->entityManager->expects($this->once())->method('flush');
+
+        $result = $this->processor->process($general, new Delete());
+
+        $this->assertNull($result);
+    }
+
     public function testDeletingASpecialisedDraftKeepsTheSubmittedGeneral(): void
     {
         $owner = $this->buildUser('owner@toa.local', 1);
