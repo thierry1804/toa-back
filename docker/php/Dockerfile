@@ -5,7 +5,7 @@
 # du build-arg ci-dessous (verifier avec `php -v` dans le container).
 FROM php:8.3-fpm-bullseye
 
-ARG PHP_PATCHED_VERSION=8.5.13
+ARG PHP_PATCHED_VERSION=8.5.14
 
 # Bullseye a atteint sa fin de vie (depots deb.debian.org en 404) ->
 # bascule sur l'archive figee pour cette etape de build.
@@ -57,6 +57,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 31/12/2029, contre le 31/12/2027 pour 8.3). Suite de tests backend (308/308)
 # validee sans regression sur cette version. --enable-opcache retire du
 # configure ci-dessous : flag supprime en 8.5, Opcache est compile par defaut.
+#
+# 17/12/2026 : bump vers la 8.5.14 (sortie le jour meme), qui corrige 15 CVE
+# dont une injection de commande (Standard, bypass d'echappement legacy-charset),
+# un bypass d'injection SQL (MySQLnd, echappement gb18030) et des crashs OPcache
+# (confusion de type sur le cache partage, corruption memoire JIT).
 RUN cd /usr/src \
     && wget -q https://www.php.net/distributions/php-${PHP_PATCHED_VERSION}.tar.xz \
     && tar xf php-${PHP_PATCHED_VERSION}.tar.xz \
