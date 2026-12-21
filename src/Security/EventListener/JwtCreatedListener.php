@@ -23,9 +23,11 @@ class JwtCreatedListener
         }
 
         $permissions = $this->roleActionRepository->findActionKeysByRoles($user->getRoles());
+        $bypassActions = $this->roleActionRepository->findBypassActionKeysByRoles($user->getRoles());
 
         $payload = $event->getData();
         $payload['permissions'] = array_values(array_unique($permissions));
+        $payload['bypassActions'] = array_values(array_unique($bypassActions));
         $event->setData($payload);
     }
 }

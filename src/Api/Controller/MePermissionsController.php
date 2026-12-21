@@ -26,9 +26,11 @@ class MePermissionsController extends AbstractController
         $user = $this->getUser();
 
         $permissions = $this->roleActionRepository->findActionKeysByRoles($user->getRoles());
+        $bypassActions = $this->roleActionRepository->findBypassActionKeysByRoles($user->getRoles());
 
         return $this->json([
             'permissions' => array_values(array_unique($permissions)),
+            'bypassActions' => array_values(array_unique($bypassActions)),
         ]);
     }
 }

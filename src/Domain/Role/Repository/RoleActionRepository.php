@@ -56,4 +56,23 @@ class RoleActionRepository extends ServiceEntityRepository
 
         return array_column($results, 'actionKey');
     }
+
+    /** @return string[] action keys dont au moins un des roles a bypass_ownership=true */
+    public function findBypassActionKeysByRoles(array $roles): array
+    {
+        if (empty($roles)) {
+            return [];
+        }
+
+        $results = $this->createQueryBuilder('ra')
+            ->select('ra.actionKey')
+            ->where('ra.roleName IN (:roles)')
+            ->andWhere('ra.bypassOwnership = true')
+            ->setParameter('roles', $roles)
+            ->distinct()
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_column($results, 'actionKey');
+    }
 }
