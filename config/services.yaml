@@ -49,6 +49,16 @@ services:
         arguments:
             $gotenbergUrl: '%env(GOTENBERG_URL)%'
 
+    App\Domain\Notification\Service\PushNotificationService:
+        arguments:
+            $vapidPublicKey: '%env(VAPID_PUBLIC_KEY)%'
+            $vapidPrivateKey: '%env(VAPID_PRIVATE_KEY)%'
+            $vapidSubject: '%env(VAPID_SUBJECT)%'
+
+    App\Api\Controller\PushSubscriptionController:
+        arguments:
+            $vapidPublicKey: '%env(VAPID_PUBLIC_KEY)%'
+
     App\Command\MailTestCommand:
         arguments:
             $fromAddress: '%env(MAILER_FROM_ADDRESS)%'

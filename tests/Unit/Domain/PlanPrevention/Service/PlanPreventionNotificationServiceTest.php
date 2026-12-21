@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\PlanPrevention\Service;
 
 use App\Domain\Entreprise\Service\AgentProjetScope;
+use App\Domain\Notification\Service\PushNotificationService;
 use App\Domain\PlanPrevention\Entity\PlanPrevention;
 use App\Domain\PlanPrevention\Service\PlanPreventionNotificationService;
 use App\Domain\Entreprise\Entity\Entreprise;
@@ -34,6 +35,7 @@ class PlanPreventionNotificationServiceTest extends TestCase
                 $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class),
                 $this->createMock(\Doctrine\ORM\EntityManagerInterface::class),
             ),
+            $this->createMock(PushNotificationService::class),
         );
     }
 

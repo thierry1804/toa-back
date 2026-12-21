@@ -26,6 +26,9 @@ services:
             MINIO_SECRET: ${TOA_MINIO_ROOT_PASSWORD:?voir .env.docker.example}
             MINIO_BUCKET: toa
             FRONTEND_URL: ${FRONTEND_URL:?definir FRONTEND_URL dans .env (ex. https://toa-front.dev.arkeup.com)}
+            VAPID_PUBLIC_KEY: ${TOA_VAPID_PUBLIC_KEY:?voir .env.docker.example}
+            VAPID_PRIVATE_KEY: ${TOA_VAPID_PRIVATE_KEY:?voir .env.docker.example}
+            VAPID_SUBJECT: ${VAPID_SUBJECT:?definir VAPID_SUBJECT dans .env (ex. mailto:contact@example.com)}
         healthcheck:
             test: ["CMD", "php-fpm", "-t"]
             interval: 10s
@@ -58,6 +61,9 @@ services:
             MINIO_SECRET: ${TOA_MINIO_ROOT_PASSWORD:?voir .env.docker.example}
             MINIO_BUCKET: toa
             FRONTEND_URL: ${FRONTEND_URL:?definir FRONTEND_URL dans .env (ex. https://toa-front.dev.arkeup.com)}
+            VAPID_PUBLIC_KEY: ${TOA_VAPID_PUBLIC_KEY:?voir .env.docker.example}
+            VAPID_PRIVATE_KEY: ${TOA_VAPID_PRIVATE_KEY:?voir .env.docker.example}
+            VAPID_SUBJECT: ${VAPID_SUBJECT:?definir VAPID_SUBJECT dans .env (ex. mailto:contact@example.com)}
 
     worker_pdf:
         build: ./docker/php
@@ -85,6 +91,9 @@ services:
             MINIO_SECRET: ${TOA_MINIO_ROOT_PASSWORD:?voir .env.docker.example}
             MINIO_BUCKET: toa
             FRONTEND_URL: ${FRONTEND_URL:?definir FRONTEND_URL dans .env (ex. https://toa-front.dev.arkeup.com)}
+            VAPID_PUBLIC_KEY: ${TOA_VAPID_PUBLIC_KEY:?voir .env.docker.example}
+            VAPID_PRIVATE_KEY: ${TOA_VAPID_PRIVATE_KEY:?voir .env.docker.example}
+            VAPID_SUBJECT: ${VAPID_SUBJECT:?definir VAPID_SUBJECT dans .env (ex. mailto:contact@example.com)}
 
     scheduler:
         build: ./docker/php
@@ -112,6 +121,9 @@ services:
             MINIO_SECRET: ${TOA_MINIO_ROOT_PASSWORD:?voir .env.docker.example}
             MINIO_BUCKET: toa
             FRONTEND_URL: ${FRONTEND_URL:?definir FRONTEND_URL dans .env (ex. https://toa-front.dev.arkeup.com)}
+            VAPID_PUBLIC_KEY: ${TOA_VAPID_PUBLIC_KEY:?voir .env.docker.example}
+            VAPID_PRIVATE_KEY: ${TOA_VAPID_PRIVATE_KEY:?voir .env.docker.example}
+            VAPID_SUBJECT: ${VAPID_SUBJECT:?definir VAPID_SUBJECT dans .env (ex. mailto:contact@example.com)}
 
     nginx:
         image: nginx:alpine

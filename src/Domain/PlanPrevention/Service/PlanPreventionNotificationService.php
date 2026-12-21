@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\PlanPrevention\Service;
 
 use App\Domain\Entreprise\Service\AgentProjetScope;
+use App\Domain\Notification\Service\PushNotificationService;
 use App\Domain\PlanPrevention\Entity\PlanPrevention;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepository;
@@ -19,6 +20,7 @@ class PlanPreventionNotificationService
         private readonly UserRepository $userRepository,
         private readonly LoggerInterface $logger,
         private readonly AgentProjetScope $agentScope,
+        private readonly PushNotificationService $pushNotificationService,
         private readonly string $fromAddress = 'noreply@toa.app',
         private readonly string $frontendUrl = '',
     ) {
@@ -89,6 +91,13 @@ class PlanPreventionNotificationService
                 ]);
             }
         }
+
+        $this->pushNotificationService->notifyUsers(
+            $chefsProjet,
+            sprintf('Plan de Prévention %s à examiner', $plan->getReference()),
+            'Nouveau plan soumis par le prestataire.',
+            $this->planUrl($plan),
+        );
     }
 
     /**
@@ -206,6 +215,13 @@ class PlanPreventionNotificationService
                 ]);
             }
         }
+
+        $this->pushNotificationService->notifyUsers(
+            $hseUsers,
+            sprintf('Plan %s resoumis (v%d)', $plan->getReference(), $numeroVersion),
+            'Plan de prévention resoumis apres correction.',
+            $this->planUrl($plan),
+        );
     }
 
     /** Notify the HSE team attached to the plan's prestataire after it has been examined (requires HSE validation) */
@@ -249,6 +265,13 @@ class PlanPreventionNotificationService
                 ]);
             }
         }
+
+        $this->pushNotificationService->notifyUsers(
+            $hseUsers,
+            sprintf('Plan de Prévention %s à valider', $plan->getReference()),
+            'Plan examiné, decision HSE requise.',
+            $this->planUrl($plan),
+        );
     }
 
     /**

@@ -98,6 +98,7 @@ class PermitTravailNotificationServiceDeepLinkTest extends TestCase
             $this->mailer,
             $this->userRepository,
             new NullLogger(),
+            $this->createMock(\App\Domain\Notification\Service\PushNotificationService::class),
             'noreply@toa.app',
             $frontendUrl,
         );

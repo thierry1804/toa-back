@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\PermitTravail\Service;
 
+use App\Domain\Notification\Service\PushNotificationService;
 use App\Domain\PermitTravail\Entity\PermitTravail;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepository;
@@ -17,6 +18,7 @@ class PermitTravailNotificationService
         private readonly MailerInterface $mailer,
         private readonly UserRepository $userRepository,
         private readonly LoggerInterface $logger,
+        private readonly PushNotificationService $pushNotificationService,
         private readonly string $fromAddress = 'noreply@toa.app',
         private readonly string $frontendUrl = '',
     ) {
@@ -187,6 +189,13 @@ Accéder au permis : " . $url;
                 ]);
             }
         }
+
+        $this->pushNotificationService->notifyUsers(
+            $hseUsers,
+            sprintf('Permis %s à valider', $permit->getReference()),
+            sprintf('Site %s — nouveau permis soumis pour décision.', $permit->getCodeSite()),
+            $this->permitUrl($permit),
+        );
     }
 
     private function buildSoumissionText(PermitTravail $permit, User $recipient): string
@@ -434,6 +443,13 @@ Accéder au permis : " . $url;
                 ]);
             }
         }
+
+        $this->pushNotificationService->notifyUsers(
+            $hseUsers,
+            sprintf('Permis %s resoumis (v%d)', $permit->getReference(), $numeroVersion),
+            sprintf('Site %s — permis resoumis apres correction, decision requise.', $permit->getCodeSite()),
+            $this->permitUrl($permit),
+        );
     }
 
     private function buildResoumissionText(PermitTravail $permit, User $recipient, int $numeroVersion): string
