@@ -27,6 +27,7 @@ class PlanPreventionVoter extends Voter
     public const RESOUMETTRE  = 'PLAN_PREVENTION_RESOUMETTRE';
     public const IMPORT_KMZ   = 'PLAN_PREVENTION_IMPORT_KMZ';
     public const GENERATE_PDF = 'PLAN_PREVENTION_GENERATE_PDF';
+    public const DELETE       = 'PLAN_PREVENTION_DELETE';
 
     private const MENU_ROUTE = '/prevention';
     private const ACTION_MAP = [
@@ -41,6 +42,7 @@ class PlanPreventionVoter extends Voter
         self::REFUSER_HSE => 'EDIT',
         self::REFUSER     => 'EDIT',
         self::GENERATE_PDF => 'EDIT',
+        self::DELETE       => 'DELETE',
     ];
 
     public function __construct(
@@ -50,7 +52,7 @@ class PlanPreventionVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if (!in_array($attribute, [self::VIEW, self::CREATE, self::EDIT, self::SUBMIT, self::EXAMINE, self::VALIDER_HSE, self::REFUSER_HSE, self::REFUSER, self::RESOUMETTRE, self::IMPORT_KMZ, self::GENERATE_PDF], true)) {
+        if (!in_array($attribute, [self::VIEW, self::CREATE, self::EDIT, self::SUBMIT, self::EXAMINE, self::VALIDER_HSE, self::REFUSER_HSE, self::REFUSER, self::RESOUMETTRE, self::IMPORT_KMZ, self::GENERATE_PDF, self::DELETE], true)) {
             return false;
         }
 
@@ -161,6 +163,15 @@ class PlanPreventionVoter extends Voter
                 throw new AccessDeniedException('error.voter.access_denied');
             }
             $this->checkStatutForHse($subject);
+        }
+
+        // ── DELETE (reserve aux roles avec la case Supprimer cochee sur le menu
+        // /prevention, ex. Superadmin — cf. ACTION_MAP ci-dessus) ───────────────
+        if ($attribute === self::DELETE) {
+            if (!$subject instanceof PlanPrevention) {
+                throw new AccessDeniedException('error.voter.access_denied');
+            }
+            $this->checkBrouillonStatut($subject);
         }
 
         // ── GENERATE_PDF ──────────────────────────────────────────────────────

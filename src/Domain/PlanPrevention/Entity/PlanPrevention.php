@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\PlanPrevention\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Api\Processor\KmzImportProcessor;
 use App\Api\Processor\PlanPreventionCreateProcessor;
+use App\Api\Processor\PlanPreventionDeleteProcessor;
 use App\Api\Processor\PlanPreventionExaminerProcessor;
 use App\Api\Processor\PlanPreventionRefuserProcessor;
 use App\Api\Processor\PlanPreventionResoumettreProcessor;
@@ -57,6 +59,12 @@ use Symfony\Component\Validator\Constraints as Assert;
             requirements: ['id' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'],
             security: "is_granted('PLAN_PREVENTION_EDIT', object)",
             processor: PlanPreventionUpdateProcessor::class,
+        ),
+        new Delete(
+            uriTemplate: '/plans-prevention/{id}',
+            requirements: ['id' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'],
+            security: "is_granted('PLAN_PREVENTION_DELETE', object)",
+            processor: PlanPreventionDeleteProcessor::class,
         ),
         new Post(
             uriTemplate: '/plans-prevention/{id}/soumettre',
