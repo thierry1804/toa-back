@@ -352,6 +352,12 @@ class SeedRoleActionCommand extends Command
         // intervention.valider_evaluation
         ['role' => 'ROLE_SUPER_ADMIN',  'key' => 'intervention.valider_evaluation', 'bypass' => true],
         ['role' => 'ROLE_PRESTATAIRE',  'key' => 'intervention.valider_evaluation', 'bypass' => false],
+        // intervention.suivi.dashboard / intervention.suivi.detail : pendant HSE
+        // Prestataire du ROLE_CHEF_PROJET_PRESTATAIRE ci-dessous, oublie a tort au
+        // moment de l'ajout de cette fonctionnalite (page "Suivi Avancements
+        // Interventions" restait inaccessible malgre le menu_access accorde).
+        ['role' => 'ROLE_PRESTATAIRE',  'key' => 'intervention.suivi.dashboard',    'bypass' => false],
+        ['role' => 'ROLE_PRESTATAIRE',  'key' => 'intervention.suivi.detail',       'bypass' => false],
         // suivi_journalier.create
         ['role' => 'ROLE_SUPER_ADMIN',  'key' => 'suivi_journalier.create',          'bypass' => true],
         ['role' => 'ROLE_PRESTATAIRE',  'key' => 'suivi_journalier.create',          'bypass' => false],
