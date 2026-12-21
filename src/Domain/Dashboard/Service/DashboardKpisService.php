@@ -139,6 +139,32 @@ class DashboardKpisService
             $tauxCloture = round($nbCloturesParmiTotal / $nbPermisTotal, 4);
         }
 
+        // --- nbPermisEnCours (travaux en cours, apres validation, avant cloture) ---
+        [$dconds, $dparams] = $this->dateFilter('pt', 'created_at', $periode, $dateDebut, $dateFin);
+        [$sconds, $sparams] = $this->siteFilter('pt', $codeSite);
+        [$where, $params]   = $this->buildWhere(
+            [$dconds, $dparams],
+            [$sconds, $sparams],
+            [["pt.statut = 'EN_COURS'"], []],
+        );
+        $nbPermisEnCours = (int) $conn->executeQuery(
+            "SELECT COUNT(pt.id) FROM permit_travail pt {$where}",
+            $params,
+        )->fetchOne();
+
+        // --- nbPlansEnCours (pas encore de decision HSE definitive) ---
+        [$dconds, $dparams] = $this->dateFilter('pp', 'created_at', $periode, $dateDebut, $dateFin);
+        [$sconds, $sparams] = $this->siteFilter('pp', $codeSite);
+        [$where, $params]   = $this->buildWhere(
+            [$dconds, $dparams],
+            [$sconds, $sparams],
+            [["pp.statut NOT IN ('VALIDE_HSE', 'REFUSE_HSE')"], []],
+        );
+        $nbPlansEnCours = (int) $conn->executeQuery(
+            "SELECT COUNT(pp.id) FROM plan_prevention pp {$where}",
+            $params,
+        )->fetchOne();
+
         // --- nbPlansValides ---
         [$dconds, $dparams] = $this->dateFilter('d', 'decided_at', $periode, $dateDebut, $dateFin);
         [$sconds, $sparams] = $this->siteFilter('pp', $codeSite);
@@ -254,7 +280,9 @@ class DashboardKpisService
             'nbPermisValides'            => $nbPermisValides,
             'nbPermisTotal'              => $nbPermisTotal,
             'nbPermisClotures'           => $nbPermisClotures,
+            'nbPermisEnCours'            => $nbPermisEnCours,
             'nbPlansValides'             => $nbPlansValides,
+            'nbPlansEnCours'             => $nbPlansEnCours,
             'tauxCloture'                => $tauxCloture,
             'parSite'                    => $parSite,
             'evolution'                  => $evolutionData,
