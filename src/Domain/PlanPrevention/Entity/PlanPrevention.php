@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\PlanPrevention\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -118,6 +120,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['plan_prevention:read']],
     denormalizationContext: ['groups' => ['plan_prevention:write']],
 )]
+#[ApiFilter(SearchFilter::class, properties: ['statut' => 'exact', 'codeSite' => 'exact', 'typeIntervention' => 'exact'])]
 class PlanPrevention
 {
     #[ORM\Id]
