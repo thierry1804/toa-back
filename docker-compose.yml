@@ -38,7 +38,7 @@ services:
     worker_notifications:
         build: ./docker/php
         container_name: toa_worker_notifications
-        command: php bin/console messenger:consume notifications --limit=500 -vv
+        command: php bin/console messenger:consume notifications kpi --limit=500 -vv
         restart: unless-stopped
         volumes:
             - .:/var/www/toa-api
