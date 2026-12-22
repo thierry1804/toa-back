@@ -546,7 +546,7 @@ Accéder au permis : " . $url;
     {
         return sprintf(
             "Bonjour %s %s,\n\n"
-            . "Le PV de réception du Permis de Travail suivant a été validé par le Chef de Projet et requiert un archivage :\n\n"
+            . "Le PV de clôture du permis de travail suivant a été validé par le Chef de Projet et requiert un archivage :\n\n"
             . "  Référence      : %s\n"
             . "  Site           : %s\n"
             . "  Chef de Projet : %s\n"
@@ -570,7 +570,7 @@ Accéder au permis : " . $url;
 <body style="font-family: Arial, sans-serif; padding: 20px;">
     <h2 style="color: #27ae60;">PV validé — archivage requis</h2>
     <p>Bonjour <strong>%s %s</strong>,</p>
-    <p>Le PV de réception du Permis de Travail suivant a été validé par le Chef de Projet et requiert un archivage :</p>
+    <p>Le PV de clôture du permis de travail suivant a été validé par le Chef de Projet et requiert un archivage :</p>
     <table style="border-collapse: collapse; width: 100%%;">
         <tr><td style="padding: 4px 8px;"><strong>Référence</strong></td><td style="padding: 4px 8px;">%s</td></tr>
         <tr><td style="padding: 4px 8px;"><strong>Site</strong></td><td style="padding: 4px 8px;">%s</td></tr>
@@ -629,7 +629,7 @@ Accéder au permis : " . $url;
     {
         return sprintf(
             "Bonjour %s %s,\n\n"
-            . "Le PV de réception du Permis de Travail suivant a été refusé par le Chef de Projet :\n\n"
+            . "Le PV de clôture du permis de travail suivant a été refusé par le Chef de Projet :\n\n"
             . "  Référence : %s\n"
             . "  Site      : %s\n"
             . "  Type      : %s\n\n"
@@ -652,9 +652,9 @@ Accéder au permis : " . $url;
 <html>
 <head><meta charset="UTF-8"></head>
 <body style="font-family: Arial, sans-serif; padding: 20px;">
-    <h2 style="color: #c0392b;">PV de réception refusé</h2>
+    <h2 style="color: #c0392b;">PV de clôture du permis refusé</h2>
     <p>Bonjour <strong>%s %s</strong>,</p>
-    <p>Le PV de réception du Permis de Travail suivant a été refusé par le Chef de Projet :</p>
+    <p>Le PV de clôture du permis de travail suivant a été refusé par le Chef de Projet :</p>
     <table style="border-collapse: collapse; width: 100%%;">
         <tr><td style="padding: 4px 8px;"><strong>Référence</strong></td><td style="padding: 4px 8px;">%s</td></tr>
         <tr><td style="padding: 4px 8px;"><strong>Site</strong></td><td style="padding: 4px 8px;">%s</td></tr>

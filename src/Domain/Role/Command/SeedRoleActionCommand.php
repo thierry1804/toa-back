@@ -222,13 +222,13 @@ class SeedRoleActionCommand extends Command
         // validation CDP
         [
             'key'            => 'permit_travail.pv_valider',
-            'label'          => 'Valider le PV de réception (Chef de Projet)',
+            'label'          => 'Valider le PV de clôture du permis (Chef de Projet)',
             'module'         => 'permit_travail',
             'ownershipField' => 'plan_prevention.chef_projet',
         ],
         [
             'key'            => 'permit_travail.pv_refuser',
-            'label'          => 'Refuser le PV de réception (Chef de Projet)',
+            'label'          => 'Refuser le PV de clôture du permis (Chef de Projet)',
             'module'         => 'permit_travail',
             'ownershipField' => 'plan_prevention.chef_projet',
         ],
