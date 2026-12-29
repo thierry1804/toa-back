@@ -417,6 +417,7 @@ class SeedRoleActionCommand extends Command
         ['role' => 'ROLE_SUPER_ADMIN',  'key' => 'dashboard.kpis.view', 'bypass' => true],
         ['role' => 'ROLE_ADMIN',        'key' => 'dashboard.kpis.view', 'bypass' => true],
         ['role' => 'ROLE_HSE',          'key' => 'dashboard.kpis.view', 'bypass' => true],
+        ['role' => 'ROLE_CHEF_PROJET',  'key' => 'dashboard.kpis.view', 'bypass' => true],
         // installation_equipement.view
         ['role' => 'ROLE_SUPER_ADMIN',  'key' => 'installation_equipement.view',   'bypass' => true],
         ['role' => 'ROLE_HSE',          'key' => 'installation_equipement.view',   'bypass' => true],
