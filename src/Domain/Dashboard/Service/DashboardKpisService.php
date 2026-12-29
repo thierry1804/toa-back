@@ -140,12 +140,15 @@ class DashboardKpisService
         }
 
         // --- nbPermisEnCours (travaux en cours, apres validation, avant cloture) ---
+        // Memes statuts que EtatTravaux::PERMIS_AUTORISES : un permis autorise a
+        // travailler ne reste pas au seul statut enum "EN_COURS" tout au long de son
+        // cycle de vie post-validation.
         [$dconds, $dparams] = $this->dateFilter('pt', 'created_at', $periode, $dateDebut, $dateFin);
         [$sconds, $sparams] = $this->siteFilter('pt', $codeSite);
         [$where, $params]   = $this->buildWhere(
             [$dconds, $dparams],
             [$sconds, $sparams],
-            [["pt.statut = 'EN_COURS'"], []],
+            [["pt.statut IN ('VALIDE', 'VALIDE_HSE', 'EN_COURS', 'PV_REFUSE')"], []],
         );
         $nbPermisEnCours = (int) $conn->executeQuery(
             "SELECT COUNT(pt.id) FROM permit_travail pt {$where}",
@@ -321,6 +324,97 @@ class DashboardKpisService
             'codeSite' => $k->getCodeSite(),
             'kpis'     => self::kpiToArray($k),
         ], $rows);
+    }
+
+    /**
+     * Repartition des permis crees / clotures par type de processus (seul "projet"
+     * fiable sur le permis : le lien vers ActivityPlanning::process n'est jamais
+     * renseigne en pratique) et par entreprise prestataire (via createdBy).
+     * Le % est calcule dans chaque univers (tous permis crees / seulement clotures),
+     * donc les deux groupes somment chacun a ~100%.
+     */
+    public function computePermitsBreakdown(
+        ?string $codeSite,
+        ?string $periode,
+        ?\DateTimeImmutable $dateDebut,
+        ?\DateTimeImmutable $dateFin,
+    ): array {
+        $conn = $this->conn();
+
+        [$dconds, $dparams] = $this->dateFilter('pt', 'created_at', $periode, $dateDebut, $dateFin);
+        [$sconds, $sparams] = $this->siteFilter('pt', $codeSite);
+        [$where, $params]   = $this->buildWhere([$dconds, $dparams], [$sconds, $sparams]);
+        [$whereClos, $paramsClos] = $this->buildWhere(
+            [$dconds, $dparams],
+            [$sconds, $sparams],
+            [["pt.statut IN ('CLOTURE', 'PV_VALIDE')"], []],
+        );
+
+        $parProcessusCrees = $conn->executeQuery(
+            "SELECT pt.processus AS groupe, COUNT(*) AS n
+             FROM permit_travail pt
+             {$where}
+             GROUP BY pt.processus
+             ORDER BY n DESC",
+            $params,
+        )->fetchAllAssociative();
+
+        $parProcessusClotures = $conn->executeQuery(
+            "SELECT pt.processus AS groupe, COUNT(*) AS n
+             FROM permit_travail pt
+             {$whereClos}
+             GROUP BY pt.processus
+             ORDER BY n DESC",
+            $paramsClos,
+        )->fetchAllAssociative();
+
+        $parEntrepriseCrees = $conn->executeQuery(
+            "SELECT COALESCE(e.nom, 'Non renseignee') AS groupe, COUNT(*) AS n
+             FROM permit_travail pt
+             JOIN \"user\" u ON u.id = pt.created_by_id
+             LEFT JOIN entreprise e ON e.id = u.entreprise_id
+             {$where}
+             GROUP BY e.nom
+             ORDER BY n DESC",
+            $params,
+        )->fetchAllAssociative();
+
+        $parEntrepriseClotures = $conn->executeQuery(
+            "SELECT COALESCE(e.nom, 'Non renseignee') AS groupe, COUNT(*) AS n
+             FROM permit_travail pt
+             JOIN \"user\" u ON u.id = pt.created_by_id
+             LEFT JOIN entreprise e ON e.id = u.entreprise_id
+             {$whereClos}
+             GROUP BY e.nom
+             ORDER BY n DESC",
+            $paramsClos,
+        )->fetchAllAssociative();
+
+        return [
+            'parProcessus'  => [
+                'crees'    => self::withPct($parProcessusCrees),
+                'clotures' => self::withPct($parProcessusClotures),
+            ],
+            'parEntreprise' => [
+                'crees'    => self::withPct($parEntrepriseCrees),
+                'clotures' => self::withPct($parEntrepriseClotures),
+            ],
+        ];
+    }
+
+    /** @param list<array{groupe: string, n: int|string}> $rows */
+    private static function withPct(array $rows): array
+    {
+        $total = array_sum(array_map(static fn (array $r): int => (int) $r['n'], $rows));
+
+        return array_map(
+            static fn (array $r): array => [
+                'groupe' => $r['groupe'],
+                'count'  => (int) $r['n'],
+                'pct'    => $total > 0 ? round((int) $r['n'] / $total * 100, 1) : 0.0,
+            ],
+            $rows,
+        );
     }
 
     private static function kpiToArray(KpiIntervention $k): array
