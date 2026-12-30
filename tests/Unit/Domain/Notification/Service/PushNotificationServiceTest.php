@@ -11,22 +11,26 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Mercure\HubInterface;
 
 class PushNotificationServiceTest extends TestCase
 {
     private PushSubscriptionRepository&MockObject $subscriptionRepository;
     private EntityManagerInterface&MockObject $entityManager;
+    private HubInterface&MockObject $hub;
     private PushNotificationService $service;
 
     protected function setUp(): void
     {
         $this->subscriptionRepository = $this->createMock(PushSubscriptionRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
+        $this->hub = $this->createMock(HubInterface::class);
 
         $this->service = new PushNotificationService(
             $this->subscriptionRepository,
             $this->entityManager,
             new NullLogger(),
+            $this->hub,
             'public-key',
             'private-key',
             'mailto:test@toa.app',

@@ -59,6 +59,13 @@ services:
         arguments:
             $vapidPublicKey: '%env(VAPID_PUBLIC_KEY)%'
 
+    # SameSite=none : le front (toa.boss-etech.net / hse.toa-mg.com) et le hub
+    # Mercure (haythi.net/.well-known/mercure) ne sont pas le meme site, le
+    # cookie doit donc pouvoir etre envoye cross-site sur l'EventSource.
+    Symfony\Component\Mercure\Authorization:
+        arguments:
+            $cookieSameSite: 'none'
+
     App\Command\MailTestCommand:
         arguments:
             $fromAddress: '%env(MAILER_FROM_ADDRESS)%'

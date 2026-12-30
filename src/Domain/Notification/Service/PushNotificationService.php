@@ -10,6 +10,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
 
 /**
  * Envoie des notifications push (Web Push / VAPID) aux navigateurs/PWA ayant
@@ -23,10 +25,17 @@ class PushNotificationService
         private readonly PushSubscriptionRepository $subscriptionRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
+        private readonly HubInterface $hub,
         private readonly string $vapidPublicKey,
         private readonly string $vapidPrivateKey,
         private readonly string $vapidSubject,
     ) {
+    }
+
+    /** Topic Mercure prive de l'utilisateur, pour le son/toast in-app en temps reel. */
+    public static function mercureTopic(User $user): string
+    {
+        return '/users/'.$user->getId().'/notifications';
     }
 
     public function notifyUser(User $user, string $title, string $body, ?string $url = null): void
@@ -53,6 +62,15 @@ class PushNotificationService
     /** @param User[] $users */
     private function doNotifyUsers(array $users, string $title, string $body, ?string $url): void
     {
+        $mercurePayload = json_encode(['title' => $title, 'body' => $body, 'url' => $url], JSON_THROW_ON_ERROR);
+        foreach ($users as $user) {
+            try {
+                $this->hub->publish(new Update(self::mercureTopic($user), $mercurePayload, private: true));
+            } catch (\Throwable $e) {
+                $this->logger->warning('[Mercure] Echec publication notification temps reel', ['error' => $e->getMessage()]);
+            }
+        }
+
         $subscriptions = $this->subscriptionRepository->findByUsers($users);
         if ($subscriptions === []) {
             return;

@@ -192,6 +192,7 @@ services:
             SERVER_NAME: ":3001"
             MERCURE_PUBLISHER_JWT_KEY: ${TOA_MERCURE_SECRET:?voir .env.docker.example}
             MERCURE_SUBSCRIBER_JWT_KEY: ${TOA_MERCURE_SECRET:?voir .env.docker.example}
+            CORS_ALLOWED_ORIGINS: ${MERCURE_CORS_ALLOWED_ORIGINS:?definir MERCURE_CORS_ALLOWED_ORIGINS dans .env (ex. https://toa.boss-etech.net,https://hse.toa-mg.com)}
         ports:
             - "127.0.0.1:3001:3001"
         networks:
