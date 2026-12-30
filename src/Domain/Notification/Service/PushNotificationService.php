@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notification\Service;
 
+use App\Domain\Notification\Entity\NotificationLog;
 use App\Domain\Notification\Repository\PushSubscriptionRepository;
 use App\Domain\User\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -64,12 +65,17 @@ class PushNotificationService
     {
         $mercurePayload = json_encode(['title' => $title, 'body' => $body, 'url' => $url], JSON_THROW_ON_ERROR);
         foreach ($users as $user) {
+            $this->entityManager->persist(
+                (new NotificationLog())->setUser($user)->setTitle($title)->setBody($body)->setUrl($url),
+            );
+
             try {
                 $this->hub->publish(new Update(self::mercureTopic($user), $mercurePayload, private: true));
             } catch (\Throwable $e) {
                 $this->logger->warning('[Mercure] Echec publication notification temps reel', ['error' => $e->getMessage()]);
             }
         }
+        $this->entityManager->flush();
 
         $subscriptions = $this->subscriptionRepository->findByUsers($users);
         if ($subscriptions === []) {

@@ -41,8 +41,10 @@ class PushNotificationServiceTest extends TestCase
     {
         $this->subscriptionRepository->method('findByUsers')->willReturn([]);
 
+        // Pas d'abonnement push => pas de nettoyage d'abonnement expire, mais le
+        // flush() du journal de notification (NotificationLog) a quand meme lieu.
         $this->entityManager->expects($this->never())->method('remove');
-        $this->entityManager->expects($this->never())->method('flush');
+        $this->entityManager->expects($this->once())->method('flush');
 
         $this->service->notifyUsers([new User()], 'Titre', 'Corps');
 
