@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Domain\Dashboard\Service;
+
+use App\Domain\Dashboard\Service\CustomKpiQueryService;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\TestCase;
+
+class CustomKpiQueryServiceTest extends TestCase
+{
+    private CustomKpiQueryService $service;
+
+    protected function setUp(): void
+    {
+        $this->service = new CustomKpiQueryService($this->createMock(EntityManagerInterface::class));
+    }
+
+    public function testAcceptsAWhitelistedCombination(): void
+    {
+        $this->service->validate('permit_travail', 'processus', 'count', null);
+        $this->service->validate('permit_travail', 'statut', 'percentage', 'CLOTURE');
+        $this->addToAssertionCount(2);
+    }
+
+    public function testRejectsUnknownEntity(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_entite');
+        $this->service->validate('user', 'id', 'count', null);
+    }
+
+    public function testRejectsDimensionNotInWhitelist(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_dimension');
+        $this->service->validate('permit_travail', '1=1', 'count', null);
+    }
+
+    public function testRejectsDimensionFromAnotherEntity(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_dimension');
+        $this->service->validate('intervention', 'processus', 'count', null);
+    }
+
+    public function testRejectsUnknownMetric(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_metrique');
+        $this->service->validate('permit_travail', 'processus', 'sum', null);
+    }
+
+    public function testRejectsStatutNotRealEnumCase(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_statut');
+        $this->service->validate('permit_travail', 'processus', 'count', "CLOTURE'; DROP TABLE permit_travail; --");
+    }
+}
