@@ -62,6 +62,31 @@ class NotificationLogController extends AbstractController
         return $this->json(['unreadCount' => 0]);
     }
 
+    #[Route('/api/notifications/{id}', name: 'notification_log_delete', methods: ['DELETE'], requirements: ['id' => '[0-9a-fA-F-]{36}'])]
+    public function delete(string $id): JsonResponse
+    {
+        $user = $this->currentUser();
+        $log  = $this->repository->find($id);
+
+        if (!$log instanceof NotificationLog || $log->getUser() !== $user) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->entityManager->remove($log);
+        $this->entityManager->flush();
+
+        return $this->json(['unreadCount' => $this->repository->countUnreadForUser($user)]);
+    }
+
+    #[Route('/api/notifications', name: 'notification_log_delete_all', methods: ['DELETE'])]
+    public function deleteAll(): JsonResponse
+    {
+        $user = $this->currentUser();
+        $this->repository->deleteAllForUser($user);
+
+        return $this->json(['unreadCount' => 0]);
+    }
+
     private function currentUser(): User
     {
         /** @var User $user */

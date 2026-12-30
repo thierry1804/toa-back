@@ -53,4 +53,14 @@ class NotificationLogRepository extends ServiceEntityRepository
             ->getQuery()
             ->execute();
     }
+
+    public function deleteAllForUser(User $user): void
+    {
+        $this->createQueryBuilder('n')
+            ->delete()
+            ->where('n.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->execute();
+    }
 }
