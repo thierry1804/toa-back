@@ -44,6 +44,18 @@ class CustomKpiDefinition
     #[ORM\Column(length: 20)]
     private string $displayType = 'table';
 
+    #[ORM\Column(length: 20)]
+    private string $sortOrder = 'valueDesc';
+
+    #[ORM\Column(nullable: true)]
+    private ?int $topN = null;
+
+    #[ORM\Column(length: 20)]
+    private string $colorTheme = 'default';
+
+    #[ORM\Column]
+    private bool $showDataLabels = false;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $createdBy = null;
@@ -129,6 +141,54 @@ class CustomKpiDefinition
     public function setDisplayType(string $displayType): static
     {
         $this->displayType = $displayType;
+
+        return $this;
+    }
+
+    public function getSortOrder(): string
+    {
+        return $this->sortOrder;
+    }
+
+    public function setSortOrder(string $sortOrder): static
+    {
+        $this->sortOrder = $sortOrder;
+
+        return $this;
+    }
+
+    public function getTopN(): ?int
+    {
+        return $this->topN;
+    }
+
+    public function setTopN(?int $topN): static
+    {
+        $this->topN = $topN;
+
+        return $this;
+    }
+
+    public function getColorTheme(): string
+    {
+        return $this->colorTheme;
+    }
+
+    public function setColorTheme(string $colorTheme): static
+    {
+        $this->colorTheme = $colorTheme;
+
+        return $this;
+    }
+
+    public function isShowDataLabels(): bool
+    {
+        return $this->showDataLabels;
+    }
+
+    public function setShowDataLabels(bool $showDataLabels): static
+    {
+        $this->showDataLabels = $showDataLabels;
 
         return $this;
     }

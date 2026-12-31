@@ -47,7 +47,11 @@ final class CustomKpiRegistry
 
     public const METRICS = ['count', 'percentage'];
 
-    public const DISPLAY_TYPES = ['table', 'bar', 'pie'];
+    public const DISPLAY_TYPES = ['table', 'bar', 'pie', 'line', 'area', 'donut'];
+
+    public const SORT_ORDERS = ['valueDesc', 'valueAsc', 'labelAsc'];
+
+    public const COLOR_THEMES = ['default', 'ocean', 'sunset', 'forest', 'mono'];
 
     public static function isValidEntity(string $entite): bool
     {
@@ -67,6 +71,16 @@ final class CustomKpiRegistry
     public static function isValidDisplayType(string $displayType): bool
     {
         return in_array($displayType, self::DISPLAY_TYPES, true);
+    }
+
+    public static function isValidSortOrder(string $sortOrder): bool
+    {
+        return in_array($sortOrder, self::SORT_ORDERS, true);
+    }
+
+    public static function isValidColorTheme(string $colorTheme): bool
+    {
+        return in_array($colorTheme, self::COLOR_THEMES, true);
     }
 
     public static function isValidStatut(string $entite, string $statut): bool
@@ -110,6 +124,8 @@ final class CustomKpiRegistry
             'dimensions'   => $dimensions,
             'statuts'      => $statuts,
             'displayTypes' => self::DISPLAY_TYPES,
+            'sortOrders'   => self::SORT_ORDERS,
+            'colorThemes'  => self::COLOR_THEMES,
         ];
     }
 }

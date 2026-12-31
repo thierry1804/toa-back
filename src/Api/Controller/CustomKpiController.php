@@ -54,6 +54,10 @@ class CustomKpiController extends AbstractController
             ->setMetrique($fields['metrique'])
             ->setStatutFiltre($fields['statutFiltre'])
             ->setDisplayType($fields['displayType'])
+            ->setSortOrder($fields['sortOrder'])
+            ->setTopN($fields['topN'])
+            ->setColorTheme($fields['colorTheme'])
+            ->setShowDataLabels($fields['showDataLabels'])
             ->setCreatedBy($this->currentUser());
 
         $this->entityManager->persist($def);
@@ -80,7 +84,11 @@ class CustomKpiController extends AbstractController
             ->setDimension($fields['dimension'])
             ->setMetrique($fields['metrique'])
             ->setStatutFiltre($fields['statutFiltre'])
-            ->setDisplayType($fields['displayType']);
+            ->setDisplayType($fields['displayType'])
+            ->setSortOrder($fields['sortOrder'])
+            ->setTopN($fields['topN'])
+            ->setColorTheme($fields['colorTheme'])
+            ->setShowDataLabels($fields['showDataLabels']);
 
         $this->entityManager->flush();
 
@@ -120,34 +128,42 @@ class CustomKpiController extends AbstractController
         ]);
     }
 
-    /** @return array{label: string, entite: string, dimension: string, metrique: string, statutFiltre: ?string, displayType: string}|JsonResponse */
+    /** @return array{label: string, entite: string, dimension: string, metrique: string, statutFiltre: ?string, displayType: string, sortOrder: string, topN: ?int, colorTheme: string, showDataLabels: bool}|JsonResponse */
     private function parseAndValidate(Request $request): array|JsonResponse
     {
-        $data      = json_decode($request->getContent(), true) ?? [];
-        $label     = trim((string) ($data['label'] ?? ''));
-        $entite    = (string) ($data['entite'] ?? '');
-        $dimension = (string) ($data['dimension'] ?? '');
-        $metrique  = (string) ($data['metrique'] ?? '');
-        $statut    = isset($data['statutFiltre']) && $data['statutFiltre'] !== '' ? (string) $data['statutFiltre'] : null;
-        $display   = (string) ($data['displayType'] ?? 'table');
+        $data           = json_decode($request->getContent(), true) ?? [];
+        $label          = trim((string) ($data['label'] ?? ''));
+        $entite         = (string) ($data['entite'] ?? '');
+        $dimension      = (string) ($data['dimension'] ?? '');
+        $metrique       = (string) ($data['metrique'] ?? '');
+        $statut         = isset($data['statutFiltre']) && $data['statutFiltre'] !== '' ? (string) $data['statutFiltre'] : null;
+        $display        = (string) ($data['displayType'] ?? 'table');
+        $sortOrder      = (string) ($data['sortOrder'] ?? 'valueDesc');
+        $topN           = isset($data['topN']) && $data['topN'] !== '' && $data['topN'] !== null ? (int) $data['topN'] : null;
+        $colorTheme     = (string) ($data['colorTheme'] ?? 'default');
+        $showDataLabels = (bool) ($data['showDataLabels'] ?? false);
 
         if ($label === '') {
             return $this->json(['error' => 'custom_kpi_label_required'], 422);
         }
 
         try {
-            $this->queryService->validate($entite, $dimension, $metrique, $statut, $display);
+            $this->queryService->validate($entite, $dimension, $metrique, $statut, $display, $sortOrder, $colorTheme, $topN);
         } catch (\InvalidArgumentException $e) {
             return $this->json(['error' => $e->getMessage()], 422);
         }
 
         return [
-            'label'        => $label,
-            'entite'       => $entite,
-            'dimension'    => $dimension,
-            'metrique'     => $metrique,
-            'statutFiltre' => $statut,
-            'displayType'  => $display,
+            'label'          => $label,
+            'entite'         => $entite,
+            'dimension'      => $dimension,
+            'metrique'       => $metrique,
+            'statutFiltre'   => $statut,
+            'displayType'    => $display,
+            'sortOrder'      => $sortOrder,
+            'topN'           => $topN,
+            'colorTheme'     => $colorTheme,
+            'showDataLabels' => $showDataLabels,
         ];
     }
 
@@ -178,8 +194,12 @@ class CustomKpiController extends AbstractController
             'dimension'    => $def->getDimension(),
             'metrique'     => $def->getMetrique(),
             'statutFiltre' => $def->getStatutFiltre(),
-            'displayType'  => $def->getDisplayType(),
-            'createdAt'    => $def->getCreatedAt()->format(\DateTimeInterface::ATOM),
+            'displayType'    => $def->getDisplayType(),
+            'sortOrder'      => $def->getSortOrder(),
+            'topN'           => $def->getTopN(),
+            'colorTheme'     => $def->getColorTheme(),
+            'showDataLabels' => $def->isShowDataLabels(),
+            'createdAt'      => $def->getCreatedAt()->format(\DateTimeInterface::ATOM),
         ];
     }
 }

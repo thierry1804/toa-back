@@ -72,7 +72,9 @@ class CustomKpiRegistryTest extends TestCase
         $this->assertSame(['permit_travail', 'plan_prevention', 'intervention'], $options['entities']);
         $this->assertContains('processus', $options['dimensions']['permit_travail']);
         $this->assertContains('CLOTURE', $options['statuts']['permit_travail']);
-        $this->assertSame(['table', 'bar', 'pie'], $options['displayTypes']);
+        $this->assertSame(['table', 'bar', 'pie', 'line', 'area', 'donut'], $options['displayTypes']);
+        $this->assertSame(['valueDesc', 'valueAsc', 'labelAsc'], $options['sortOrders']);
+        $this->assertSame(['default', 'ocean', 'sunset', 'forest', 'mono'], $options['colorThemes']);
     }
 
     public function testValidDisplayTypeIsAccepted(): void
@@ -80,11 +82,37 @@ class CustomKpiRegistryTest extends TestCase
         $this->assertTrue(CustomKpiRegistry::isValidDisplayType('table'));
         $this->assertTrue(CustomKpiRegistry::isValidDisplayType('bar'));
         $this->assertTrue(CustomKpiRegistry::isValidDisplayType('pie'));
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('line'));
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('area'));
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('donut'));
     }
 
     public function testUnknownDisplayTypeIsRejected(): void
     {
-        $this->assertFalse(CustomKpiRegistry::isValidDisplayType('line'));
+        $this->assertFalse(CustomKpiRegistry::isValidDisplayType('scatter'));
         $this->assertFalse(CustomKpiRegistry::isValidDisplayType(''));
+    }
+
+    public function testValidSortOrderIsAccepted(): void
+    {
+        $this->assertTrue(CustomKpiRegistry::isValidSortOrder('valueDesc'));
+        $this->assertTrue(CustomKpiRegistry::isValidSortOrder('valueAsc'));
+        $this->assertTrue(CustomKpiRegistry::isValidSortOrder('labelAsc'));
+    }
+
+    public function testUnknownSortOrderIsRejected(): void
+    {
+        $this->assertFalse(CustomKpiRegistry::isValidSortOrder('random'));
+    }
+
+    public function testValidColorThemeIsAccepted(): void
+    {
+        $this->assertTrue(CustomKpiRegistry::isValidColorTheme('default'));
+        $this->assertTrue(CustomKpiRegistry::isValidColorTheme('ocean'));
+    }
+
+    public function testUnknownColorThemeIsRejected(): void
+    {
+        $this->assertFalse(CustomKpiRegistry::isValidColorTheme('rainbow'));
     }
 }

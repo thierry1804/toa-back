@@ -63,13 +63,50 @@ class CustomKpiQueryServiceTest extends TestCase
     {
         $this->service->validate('permit_travail', 'processus', 'count', null, 'bar');
         $this->service->validate('permit_travail', 'processus', 'count', null, 'pie');
-        $this->addToAssertionCount(2);
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'line');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'area');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'donut');
+        $this->addToAssertionCount(5);
     }
 
     public function testRejectsUnknownDisplayType(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('custom_kpi_invalid_display_type');
-        $this->service->validate('permit_travail', 'processus', 'count', null, 'line');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'scatter');
+    }
+
+    public function testAcceptsAWhitelistedSortOrderAndColorTheme(): void
+    {
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'valueAsc', 'ocean');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'labelAsc', 'sunset');
+        $this->addToAssertionCount(2);
+    }
+
+    public function testRejectsUnknownSortOrder(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_sort_order');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'random');
+    }
+
+    public function testRejectsUnknownColorTheme(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_color_theme');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'valueDesc', 'rainbow');
+    }
+
+    public function testRejectsTopNOutOfRange(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_top_n');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'valueDesc', 'default', 0);
+    }
+
+    public function testAcceptsTopNWithinRange(): void
+    {
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar', 'valueDesc', 'default', 5);
+        $this->addToAssertionCount(1);
     }
 }

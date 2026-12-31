@@ -20,8 +20,16 @@ class CustomKpiQueryService
 
     public function __construct(private readonly EntityManagerInterface $em) {}
 
-    public function validate(string $entite, string $dimension, string $metrique, ?string $statutFiltre, string $displayType = 'table'): void
-    {
+    public function validate(
+        string $entite,
+        string $dimension,
+        string $metrique,
+        ?string $statutFiltre,
+        string $displayType = 'table',
+        string $sortOrder = 'valueDesc',
+        string $colorTheme = 'default',
+        ?int $topN = null,
+    ): void {
         if (!CustomKpiRegistry::isValidEntity($entite)) {
             throw new \InvalidArgumentException('custom_kpi_invalid_entite');
         }
@@ -37,6 +45,15 @@ class CustomKpiQueryService
         if (!CustomKpiRegistry::isValidDisplayType($displayType)) {
             throw new \InvalidArgumentException('custom_kpi_invalid_display_type');
         }
+        if (!CustomKpiRegistry::isValidSortOrder($sortOrder)) {
+            throw new \InvalidArgumentException('custom_kpi_invalid_sort_order');
+        }
+        if (!CustomKpiRegistry::isValidColorTheme($colorTheme)) {
+            throw new \InvalidArgumentException('custom_kpi_invalid_color_theme');
+        }
+        if ($topN !== null && ($topN < 1 || $topN > 50)) {
+            throw new \InvalidArgumentException('custom_kpi_invalid_top_n');
+        }
     }
 
     public function compute(
@@ -51,7 +68,16 @@ class CustomKpiQueryService
         $metrique  = $def->getMetrique();
         $statut    = $def->getStatutFiltre();
 
-        $this->validate($entite, $dimension, $metrique, $statut, $def->getDisplayType());
+        $this->validate(
+            $entite,
+            $dimension,
+            $metrique,
+            $statut,
+            $def->getDisplayType(),
+            $def->getSortOrder(),
+            $def->getColorTheme(),
+            $def->getTopN(),
+        );
 
         $config         = CustomKpiRegistry::ENTITIES[$entite];
         $alias          = $config['alias'];
@@ -82,9 +108,45 @@ class CustomKpiQueryService
             $params,
         )->fetchAllAssociative();
 
-        return $metrique === 'percentage' ? self::withPct($rows) : array_map(
+        $result = $metrique === 'percentage' ? self::withPct($rows) : array_map(
             static fn (array $r): array => ['groupe' => $r['groupe'], 'count' => (int) $r['n']],
             $rows,
         );
+
+        $result = self::applySort($result, $def->getSortOrder());
+
+        return self::applyTopN($result, $def->getTopN());
+    }
+
+    /** @param list<array{groupe: string, count: int, pct?: float}> $rows */
+    private static function applySort(array $rows, string $sortOrder): array
+    {
+        usort($rows, match ($sortOrder) {
+            'valueAsc' => static fn (array $a, array $b): int => $a['count'] <=> $b['count'],
+            'labelAsc' => static fn (array $a, array $b): int => strcasecmp((string) $a['groupe'], (string) $b['groupe']),
+            default    => static fn (array $a, array $b): int => $b['count'] <=> $a['count'],
+        });
+
+        return array_values($rows);
+    }
+
+    /** @param list<array{groupe: string, count: int, pct?: float}> $rows */
+    private static function applyTopN(array $rows, ?int $topN): array
+    {
+        if ($topN === null || $topN <= 0 || count($rows) <= $topN) {
+            return $rows;
+        }
+
+        $kept = array_slice($rows, 0, $topN);
+        $rest = array_slice($rows, $topN);
+
+        $autres = ['groupe' => 'Autres', 'count' => array_sum(array_column($rest, 'count'))];
+        if (isset($rows[0]['pct'])) {
+            $autres['pct'] = round(array_sum(array_column($rest, 'pct')), 1);
+        }
+
+        $kept[] = $autres;
+
+        return $kept;
     }
 }
