@@ -42,37 +42,49 @@ class CustomKpiController extends AbstractController
     #[Route('/api/dashboard/custom-kpis', name: 'custom_kpi_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        $data      = json_decode($request->getContent(), true) ?? [];
-        $label     = trim((string) ($data['label'] ?? ''));
-        $entite    = (string) ($data['entite'] ?? '');
-        $dimension = (string) ($data['dimension'] ?? '');
-        $metrique  = (string) ($data['metrique'] ?? '');
-        $statut    = isset($data['statutFiltre']) && $data['statutFiltre'] !== '' ? (string) $data['statutFiltre'] : null;
-        $display   = (string) ($data['displayType'] ?? 'table');
-
-        if ($label === '') {
-            return $this->json(['error' => 'custom_kpi_label_required'], 422);
-        }
-
-        try {
-            $this->queryService->validate($entite, $dimension, $metrique, $statut, $display);
-        } catch (\InvalidArgumentException $e) {
-            return $this->json(['error' => $e->getMessage()], 422);
+        $fields = $this->parseAndValidate($request);
+        if ($fields instanceof JsonResponse) {
+            return $fields;
         }
 
         $def = (new CustomKpiDefinition())
-            ->setLabel($label)
-            ->setEntite($entite)
-            ->setDimension($dimension)
-            ->setMetrique($metrique)
-            ->setStatutFiltre($statut)
-            ->setDisplayType($display)
+            ->setLabel($fields['label'])
+            ->setEntite($fields['entite'])
+            ->setDimension($fields['dimension'])
+            ->setMetrique($fields['metrique'])
+            ->setStatutFiltre($fields['statutFiltre'])
+            ->setDisplayType($fields['displayType'])
             ->setCreatedBy($this->currentUser());
 
         $this->entityManager->persist($def);
         $this->entityManager->flush();
 
         return $this->json(self::toArray($def), 201);
+    }
+
+    #[Route('/api/dashboard/custom-kpis/{id}', name: 'custom_kpi_update', methods: ['PATCH'])]
+    public function update(string $id, Request $request): JsonResponse
+    {
+        $def = $this->repository->find($id);
+        if (!$def instanceof CustomKpiDefinition) {
+            throw $this->createNotFoundException();
+        }
+
+        $fields = $this->parseAndValidate($request);
+        if ($fields instanceof JsonResponse) {
+            return $fields;
+        }
+
+        $def->setLabel($fields['label'])
+            ->setEntite($fields['entite'])
+            ->setDimension($fields['dimension'])
+            ->setMetrique($fields['metrique'])
+            ->setStatutFiltre($fields['statutFiltre'])
+            ->setDisplayType($fields['displayType']);
+
+        $this->entityManager->flush();
+
+        return $this->json(self::toArray($def));
     }
 
     #[Route('/api/dashboard/custom-kpis/{id}', name: 'custom_kpi_delete', methods: ['DELETE'])]
@@ -106,6 +118,37 @@ class CustomKpiController extends AbstractController
             'rows'   => $this->queryService->compute($def, $codeSite, $periode, $dateDebut, $dateFin),
             'isPct'  => $def->getMetrique() === 'percentage',
         ]);
+    }
+
+    /** @return array{label: string, entite: string, dimension: string, metrique: string, statutFiltre: ?string, displayType: string}|JsonResponse */
+    private function parseAndValidate(Request $request): array|JsonResponse
+    {
+        $data      = json_decode($request->getContent(), true) ?? [];
+        $label     = trim((string) ($data['label'] ?? ''));
+        $entite    = (string) ($data['entite'] ?? '');
+        $dimension = (string) ($data['dimension'] ?? '');
+        $metrique  = (string) ($data['metrique'] ?? '');
+        $statut    = isset($data['statutFiltre']) && $data['statutFiltre'] !== '' ? (string) $data['statutFiltre'] : null;
+        $display   = (string) ($data['displayType'] ?? 'table');
+
+        if ($label === '') {
+            return $this->json(['error' => 'custom_kpi_label_required'], 422);
+        }
+
+        try {
+            $this->queryService->validate($entite, $dimension, $metrique, $statut, $display);
+        } catch (\InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], 422);
+        }
+
+        return [
+            'label'        => $label,
+            'entite'       => $entite,
+            'dimension'    => $dimension,
+            'metrique'     => $metrique,
+            'statutFiltre' => $statut,
+            'displayType'  => $display,
+        ];
     }
 
     private function currentUser(): User
