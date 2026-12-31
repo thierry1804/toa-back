@@ -58,4 +58,18 @@ class CustomKpiQueryServiceTest extends TestCase
         $this->expectExceptionMessage('custom_kpi_invalid_statut');
         $this->service->validate('permit_travail', 'processus', 'count', "CLOTURE'; DROP TABLE permit_travail; --");
     }
+
+    public function testAcceptsAWhitelistedDisplayType(): void
+    {
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'bar');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'pie');
+        $this->addToAssertionCount(2);
+    }
+
+    public function testRejectsUnknownDisplayType(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('custom_kpi_invalid_display_type');
+        $this->service->validate('permit_travail', 'processus', 'count', null, 'line');
+    }
 }

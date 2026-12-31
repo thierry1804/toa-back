@@ -20,7 +20,7 @@ class CustomKpiQueryService
 
     public function __construct(private readonly EntityManagerInterface $em) {}
 
-    public function validate(string $entite, string $dimension, string $metrique, ?string $statutFiltre): void
+    public function validate(string $entite, string $dimension, string $metrique, ?string $statutFiltre, string $displayType = 'table'): void
     {
         if (!CustomKpiRegistry::isValidEntity($entite)) {
             throw new \InvalidArgumentException('custom_kpi_invalid_entite');
@@ -33,6 +33,9 @@ class CustomKpiQueryService
         }
         if ($statutFiltre !== null && !CustomKpiRegistry::isValidStatut($entite, $statutFiltre)) {
             throw new \InvalidArgumentException('custom_kpi_invalid_statut');
+        }
+        if (!CustomKpiRegistry::isValidDisplayType($displayType)) {
+            throw new \InvalidArgumentException('custom_kpi_invalid_display_type');
         }
     }
 
@@ -48,7 +51,7 @@ class CustomKpiQueryService
         $metrique  = $def->getMetrique();
         $statut    = $def->getStatutFiltre();
 
-        $this->validate($entite, $dimension, $metrique, $statut);
+        $this->validate($entite, $dimension, $metrique, $statut, $def->getDisplayType());
 
         $config         = CustomKpiRegistry::ENTITIES[$entite];
         $alias          = $config['alias'];

@@ -72,5 +72,19 @@ class CustomKpiRegistryTest extends TestCase
         $this->assertSame(['permit_travail', 'plan_prevention', 'intervention'], $options['entities']);
         $this->assertContains('processus', $options['dimensions']['permit_travail']);
         $this->assertContains('CLOTURE', $options['statuts']['permit_travail']);
+        $this->assertSame(['table', 'bar', 'pie'], $options['displayTypes']);
+    }
+
+    public function testValidDisplayTypeIsAccepted(): void
+    {
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('table'));
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('bar'));
+        $this->assertTrue(CustomKpiRegistry::isValidDisplayType('pie'));
+    }
+
+    public function testUnknownDisplayTypeIsRejected(): void
+    {
+        $this->assertFalse(CustomKpiRegistry::isValidDisplayType('line'));
+        $this->assertFalse(CustomKpiRegistry::isValidDisplayType(''));
     }
 }

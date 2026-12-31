@@ -41,6 +41,9 @@ class CustomKpiDefinition
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $statutFiltre = null;
 
+    #[ORM\Column(length: 20)]
+    private string $displayType = 'table';
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $createdBy = null;
@@ -114,6 +117,18 @@ class CustomKpiDefinition
     public function setStatutFiltre(?string $statutFiltre): static
     {
         $this->statutFiltre = $statutFiltre;
+
+        return $this;
+    }
+
+    public function getDisplayType(): string
+    {
+        return $this->displayType;
+    }
+
+    public function setDisplayType(string $displayType): static
+    {
+        $this->displayType = $displayType;
 
         return $this;
     }

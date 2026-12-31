@@ -47,6 +47,8 @@ final class CustomKpiRegistry
 
     public const METRICS = ['count', 'percentage'];
 
+    public const DISPLAY_TYPES = ['table', 'bar', 'pie'];
+
     public static function isValidEntity(string $entite): bool
     {
         return isset(self::ENTITIES[$entite]);
@@ -60,6 +62,11 @@ final class CustomKpiRegistry
     public static function isValidMetric(string $metrique): bool
     {
         return in_array($metrique, self::METRICS, true);
+    }
+
+    public static function isValidDisplayType(string $displayType): bool
+    {
+        return in_array($displayType, self::DISPLAY_TYPES, true);
     }
 
     public static function isValidStatut(string $entite, string $statut): bool
@@ -99,9 +106,10 @@ final class CustomKpiRegistry
         }
 
         return [
-            'entities'   => array_keys(self::ENTITIES),
-            'dimensions' => $dimensions,
-            'statuts'    => $statuts,
+            'entities'     => array_keys(self::ENTITIES),
+            'dimensions'   => $dimensions,
+            'statuts'      => $statuts,
+            'displayTypes' => self::DISPLAY_TYPES,
         ];
     }
 }

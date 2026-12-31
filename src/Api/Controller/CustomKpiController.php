@@ -48,13 +48,14 @@ class CustomKpiController extends AbstractController
         $dimension = (string) ($data['dimension'] ?? '');
         $metrique  = (string) ($data['metrique'] ?? '');
         $statut    = isset($data['statutFiltre']) && $data['statutFiltre'] !== '' ? (string) $data['statutFiltre'] : null;
+        $display   = (string) ($data['displayType'] ?? 'table');
 
         if ($label === '') {
             return $this->json(['error' => 'custom_kpi_label_required'], 422);
         }
 
         try {
-            $this->queryService->validate($entite, $dimension, $metrique, $statut);
+            $this->queryService->validate($entite, $dimension, $metrique, $statut, $display);
         } catch (\InvalidArgumentException $e) {
             return $this->json(['error' => $e->getMessage()], 422);
         }
@@ -65,6 +66,7 @@ class CustomKpiController extends AbstractController
             ->setDimension($dimension)
             ->setMetrique($metrique)
             ->setStatutFiltre($statut)
+            ->setDisplayType($display)
             ->setCreatedBy($this->currentUser());
 
         $this->entityManager->persist($def);
@@ -133,6 +135,7 @@ class CustomKpiController extends AbstractController
             'dimension'    => $def->getDimension(),
             'metrique'     => $def->getMetrique(),
             'statutFiltre' => $def->getStatutFiltre(),
+            'displayType'  => $def->getDisplayType(),
             'createdAt'    => $def->getCreatedAt()->format(\DateTimeInterface::ATOM),
         ];
     }
